@@ -1,0 +1,78 @@
+name: Bug report
+description: Report a reproducible problem with Miracast AutoConnect.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the README and troubleshooting guide first. Remove private IP addresses, device identifiers, and other sensitive details from logs before posting.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+      placeholder: A clear, concise description.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps, commands, and options needed to reproduce the issue.
+      placeholder: |
+        1. Put the TV into Miracast receiver mode.
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV model and Android/Google TV version
+      placeholder: e.g. Xiaomi TV model, Android TV version, firmware build
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: e.g. Windows 11 24H2, OS build
+    validations:
+      required: true
+  - type: input
+    id: wifi
+    attributes:
+      label: Wi-Fi adapter and driver version
+      placeholder: Adapter model and driver version
+    validations:
+      required: false
+  - type: dropdown
+    id: failure_stage
+    attributes:
+      label: Where does the connection fail?
+      options:
+        - TV receiver does not open
+        - Windows does not discover the TV
+        - UDP trigger does not reach the listener
+        - Listener receives trigger but projection does not start
+        - Projection starts but disconnects
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Relevant diagnostics and logs
+      description: Include relevant -Diag output and listener log lines. Redact private information.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the README and troubleshooting guide.
+          required: true
+        - label: I removed private network details and other sensitive information from this report.
+          required: true
