@@ -26,6 +26,14 @@ body:
     validations:
       required: true
   - type: input
+    id: version
+    attributes:
+      label: Desktop and companion versions
+      description: Include the release tag or commit if you built from source.
+      placeholder: Windows 1.2.0, Android TV 1.2.0
+    validations:
+      required: true
+  - type: input
     id: tv
     attributes:
       label: TV model and Android/Google TV version
@@ -51,11 +59,16 @@ body:
     attributes:
       label: Where does the connection fail?
       options:
+        - Quick Setup or ADB pairing
+        - APK installation or Accessibility
+        - Remote button capture or sync
         - TV receiver does not open
         - Windows does not discover the TV
         - UDP trigger does not reach the listener
         - Listener receives trigger but projection does not start
         - Projection starts but disconnects
+        - Reconnection or progress notifications
+        - Tray or Windows sign-in
         - Other / not sure
     validations:
       required: true

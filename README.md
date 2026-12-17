@@ -4,7 +4,7 @@
 
 [**Download for Windows x64**](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect-win-x64.zip) · [Android TV APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect.apk) · [Checksums](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/SHA256SUMS.txt) · [Website](https://denyssepta.github.io/Miracast-AutoConnect/) · [Release notes](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest)
 
-The portable Windows ZIP includes the desktop executable, both PowerShell scripts and the signed APK. Download the APK separately only for manual installation. The EXE is unsigned. Verify the archive before running it.
+The portable Windows ZIP includes the desktop executable, both PowerShell scripts and the signed APK. Download the APK separately only for manual installation. The EXE is unsigned. [Verify the archive](docs/build.md#check-downloaded-assets) before running it.
 
 ![Quick Setup in Windows showing the remote button step](docs/assets/quick-setup.png)
 

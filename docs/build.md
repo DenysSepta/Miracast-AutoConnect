@@ -18,6 +18,16 @@ Local packages in `artifacts/release` contain your debug APK. Keep them separate
 
 The offline checks exercise the WPF wizard with fake services, configuration acknowledgements, key capture, settings, recovery, notification sequences, discovery, reconnect and Android Accessibility metadata. No real TV is needed. The [emulator suite](../tests/AndroidTvLab/README.md) has separate prerequisites. Verify video, OEM keys, native notification visibility and device-specific behavior on hardware.
 
+## Check downloaded assets
+
+Save the ZIP, APK and SHA256SUMS.txt from the same GitHub release in a single directory. From a source checkout, run the following command with that directory.
+
+```powershell
+./scripts/verify-downloads.ps1 -Directory ./artifacts/release
+```
+
+This checks both SHA-256 values, the archive contents and the embedded APK against the standalone APK. To inspect the Android certificate, run `apksigner verify --print-certs MiracastAutoConnect.apk` in the download directory and compare its SHA-256 fingerprint with [the signing certificate fingerprint](../android-companion/signing-cert.sha256).
+
 ## Maintainer release
 
 1. Update both version strings, increment Android versionCode, review the release notes and verify the source on Windows. Keep the public certificate fingerprint in `android-companion/signing-cert.sha256`.
