@@ -1,168 +1,61 @@
-# Miracast AutoConnect for Android TV and Windows
+# Miracast AutoConnect
 
-**Automate a Miracast / Wi-Fi display connection from Android TV to a Windows PC—without opening the Windows `Win+K` flyout or relying on UI automation.**
+**Press a TV remote button to mirror your Windows desktop.** The Android TV companion opens your TV’s Miracast receiver and asks the Windows app to connect. The PC can stay in the tray. You can leave Win + K closed.
 
-Miracast AutoConnect combines a small Android TV app with a Windows PowerShell listener. The app opens the TV's available Miracast receiver and sends a local-network trigger; the Windows listener uses the Windows Runtime (`ProjectionManager`) to discover the configured wireless display and request projection.
+[**Download for Windows x64**](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect-win-x64.zip) · [Android TV APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect.apk) · [Checksums](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/SHA256SUMS.txt) · [Website](https://denyssepta.github.io/Miracast-AutoConnect/) · [Release notes](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest)
 
-The maintainer has verified the **complete end-to-end workflow**, including actual Windows desktop mirroring to a **Xiaomi TV A 65 (2025)** from **Windows 11 Home (build 26300)** using a **Realtek RTL8852BE Wi-Fi adapter**. The background listener and automatic trigger workflow also continued working after a Windows reboot.
+The portable Windows ZIP includes the desktop executable, both PowerShell scripts and the signed APK. Download the APK separately only for manual installation. The EXE is unsigned. Verify the archive before running it.
 
-## Features
+![Quick Setup in Windows showing the remote button step](docs/assets/quick-setup.png)
 
-- Android TV app to launch available Miracast receiver/settings activities.
-- Windows 10/11 listener that requests projection through WinRT.
-- UDP trigger on the local network; no fixed PC IP address in the Android app.
-- Optional logon scheduled task for background listening.
-- Remote-button trigger support through Android Accessibility, with device-specific key codes.
-- Diagnostics and logs for troubleshooting difficult wireless-display discovery and connection failures.
-- No cloud service or external account required.
+## Before you start
 
-## How the connection flow works
-
-1. Put the TV in its Miracast receiver/waiting mode.
-2. Launch Miracast AutoConnect on Android TV, or use a supported remote-button mapping.
-3. The Android app attempts to open the receiver and broadcasts a trigger message on the local network.
-4. The Windows listener receives the trigger on UDP port `8888`.
-5. Windows `ProjectionManager` searches for the configured TV display name and requests projection.
-6. Check the TV itself to confirm that the desktop is actually visible. A successful API call or a detected TCP session alone does **not** prove that video is being displayed.
-
-This project does not open the `Win+K` flyout and does not automate keyboard/mouse interaction with Windows UI.
-
-## Requirements and compatibility
-
-### Android TV
-
-- Android TV / Google TV running Android 10 (API 29) or later.
-- A compatible Miracast receiver installed and enabled by the TV firmware.
-- Android Studio and the Android SDK components required by the project to build the APK.
-- The TV and PC should normally be on the same local network/broadcast domain.
-
-### Windows PC
-
-- Windows 10 or Windows 11 with wireless projection support.
-- A compatible Wi-Fi adapter and driver.
-- **Windows PowerShell 5.1** (`powershell.exe`), not PowerShell 7 (`pwsh.exe`).
-- The TV awake and waiting in its Miracast receiver screen during discovery/connection.
-- For background mode, the listener must run in the logged-in user's interactive session.
-
-The app cannot enable a Miracast receiver that is missing, disabled, or blocked by the TV. A successful trigger is only the start of the workflow; device discovery and the actual wireless projection session can still fail.
+- **PC** — Windows 10 version 1809 or later or Windows 11, x64, Windows PowerShell 5.1, a Miracast-capable Wi-Fi adapter and graphics driver. Keep Wi-Fi enabled.
+- **TV** — Android TV or Google TV with a working Miracast receiver. The APK targets devices running Android 6.0 or later. Available features depend on firmware. Chromecast support alone is insufficient.
+- **Network** — use a trusted private network. The PC and TV need to reach each other for setup and local triggers. No service account is required.
+- **Check compatibility first** — open the TV’s wireless display receiver and try connecting manually from Win + K. If Windows cannot mirror to the TV, resolve that first.
 
 ## Quick start
 
-### 1. Build and install the Android TV app
+1. Extract the **whole ZIP** into a permanent folder. Open `MiracastAutoConnect.exe`. Quick Setup starts on first use. You can skip it or reopen it to add another TV.
+2. Check the included APK and Android Platform Tools. The wizard can download ADB from Google. On the TV, enable developer options and debugging, then connect or pair the PC. Approve only the PC you recognize.
+3. Install the TV companion from the wizard. For remote shortcuts, enable **Miracast AutoConnect** under Android Accessibility and let the wizard verify it.
+4. Choose a spare button. Start capture, wait for **Ready**, press once and sync the mapping. You can change shortcuts later without reinstalling. Some manufacturer keys never reach Android Accessibility.
+5. Select the TV’s receiver app. Open its waiting screen, search for displays, and confirm the exact Windows display name. Choose the PC address reachable from the TV.
+6. Start the listener. If prompted, review the private-network firewall rule. Choose whether to launch at Windows sign-in, then press the mapped button and check the TV for your desktop.
 
-1. Clone this repository and open it in Android Studio.
-2. Allow Gradle sync and install any Android SDK components requested by the IDE.
-3. Build the `app` module and install the resulting APK on the TV.
-4. Launch **Miracast AutoConnect** once to test receiver launch and network-trigger behavior.
-5. If you want to use a remote button, see [Default remote buttons and customization](#remote-control-buttons).
+You can also open the configured companion from the TV launcher. ADB is used for setup and changes. You can turn debugging off between changes. Keep the Windows app running in the tray for button requests.
 
-The repository contains the Android app source; this README does not provide a prebuilt APK release.
+## What happens when you press the button
 
-### 2. Check whether Windows can discover the TV
+The TV sends a short local UDP request. The listener calls the Windows projection API for the selected receiver. Notifications show discovery, connection, confirmation and session detection. A previous session adds a disconnection step. Windows may hide banners while duplicating your screen. Check the TV for the actual picture.
 
-Open **Windows PowerShell 5.1** from the repository root. Replace `YOUR TV NAME` with the exact display name Windows shows for the TV:
+Each TV has a saved profile and a separate listener port. Windows handles one projection at a time. **Fast reconnect** is experimental and off by default. In **Projection**, stop the listener, select **Try fast reconnect for this TV**, then start it again. It attempts targeted release only when the previous session and TV identity can be checked. Otherwise it waits or stops safely.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\windows\miracast_connect.ps1" -Diag -TargetDeviceName "YOUR TV NAME"
-```
+## Upgrading
 
-Keep the TV on its Miracast waiting screen. The diagnostic command lists the projection devices returned by Windows. If the TV is not listed here, investigate Windows wireless-display support, the TV receiver state, and the Wi-Fi adapter/driver before troubleshooting the Android trigger.
+- **Old PowerShell listener** — stop its scheduled task before starting a desktop listener on the same port. Check its trigger at sign-in to avoid conflicts after reboot. See [Windows setup](docs/windows-setup.md).
+- **Older or self-built APK** — Android requires a compatible signing certificate for in-place updates. If the signer differs, record your settings first. Removing the old companion erases its data and requires setup and Accessibility approval again. Do not remove the TV’s receiver.
+- **Desktop updates** — exit from the tray, extract the new package into its own folder and review the sign-in entry if the path changed. Profiles live under `%LOCALAPPDATA%\DenysSepta\MiracastAutoConnect`.
 
-### 3. Request one test connection
+## Troubleshooting
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\windows\miracast_connect.ps1" -TestNow -TargetDeviceName "YOUR TV NAME"
-```
+| Symptom | First check |
+| --- | --- |
+| TV missing in setup | Check the debugging prompt, pairing and connection ports, network isolation and the TV address. |
+| No button captured | Check Accessibility, wait for Ready and try a spare key. Some system and OEM keys are reserved. |
+| Port busy | Check for a second listener or legacy task. Each saved TV needs its own UDP port. |
+| Trigger received, no picture | Keep the receiver open, confirm the exact display in Projection and check manual Win + K. |
+| Reconnect waits | Windows may need up to a minute to release the old session. Leave the receiver open. |
 
-Verify the TV screen. A command result alone does not confirm that the desktop is visible.
+## Privacy and security
 
-### 4. Install the background Windows listener (optional)
+The local trigger is unauthenticated. A device on the network may request projection of your desktop. Keep the firewall limited to the private subnet, avoid shared networks and never expose the ports to the internet. Android Accessibility can observe remote key events. During capture, key metadata is written to the TV log for a limited time. Review diagnostics before sharing. [Network protocol](docs/network-protocol.md) · [Security policy](SECURITY.md)
 
-Run Windows PowerShell 5.1 as Administrator:
+## Development
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\windows\miracast_connect.ps1" -Install -Port 8888 -TargetDeviceName "YOUR TV NAME"
-```
+- [Build, test and package](docs/build.md) · [Android TV emulator lab](tests/AndroidTvLab/README.md)
+- [Windows desktop](src/MiracastAutoConnect.Desktop) · [TV companion](android-companion) · [Windows scripts](scripts/windows)
+- [Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) · [MIT license](LICENSE)
 
-This creates or updates a logon scheduled task named `MiracastAutoConnect` and attempts to add an inbound firewall rule scoped to the Private profile and local subnet. The task is intended to run in the logged-in user's interactive session. Do not start a second listener on the same UDP port.
-
-For task verification, removal instructions, and more diagnostics, see [Windows setup and troubleshooting](docs/windows-setup.md).
-
-## Remote-control buttons
-
-The current Accessibility service is implemented in [`RemoteButtonService.kt`](app/src/main/java/io/github/denyssepta/miracastautoconnect/RemoteButtonService.kt). On the maintainer's Xiaomi Android TV remote, the default handled buttons are:
-
-- **Netflix** — Android key code `193`
-- **Prime Video** — Android key code `194`
-
-These are the codes observed on that particular Xiaomi setup, not universal identifiers for those buttons. Other remotes or firmware may report different codes. The app currently has **no in-app button picker**.
-
-To change the buttons:
-
-1. Open `RemoteButtonService.kt` in Android Studio and find `if (event.keyCode == 193 || event.keyCode == 194)`.
-2. Temporarily add `import android.util.Log` and log events at the start of `onKeyEvent`: `Log.d("RemoteButtonService", "keyCode=${event.keyCode}, name=${KeyEvent.keyCodeToString(event.keyCode)}, action=${event.action}")`.
-3. Enable the app's Accessibility service, open Android Studio Logcat, filter for `RemoteButtonService`, and press the desired remote buttons. If no events appear, the TV firmware may not expose those keys to the service.
-4. Replace `193` and `194` with the observed numeric codes, then rebuild and reinstall the APK. Remove the temporary logging line/import afterward.
-
-A compatible key-mapping app may instead be able to launch Miracast AutoConnect, depending on the TV.
-
-## Configuration and network protocol
-
-| Setting | Default | Where to change it |
-|---|---:|---|
-| Windows UDP listener | `8888` | PowerShell `-Port` argument |
-| Windows target display name | `YOUR TV NAME` | PowerShell `-TargetDeviceName` argument |
-| Android UDP trigger | `8888` | `NetworkConfig.kt` |
-| Compatibility destination | `7250` | `NetworkConfig.kt` |
-| Windows session-state signal | TCP `7236` | `Test-MiracastSession` in the PowerShell script |
-
-The Android app discovers an active LAN IPv4 address dynamically. By default, it sends UDP broadcasts to `255.255.255.255` and a discovered subnet broadcast address. Trigger messages include `MS-MICE_CONNECT_REQ` and `CONNECT_MIRACAST`.
-
-For message formats, port details, and network limitations, see [Network protocol](docs/network-protocol.md).
-
-## Troubleshooting: where to start
-
-**TV not found by Windows?**
-- Put the TV on its Miracast receiver/waiting screen and keep it awake.
-- Run the `-Diag` command above and confirm that Windows lists the TV.
-- Confirm that Windows wireless projection and the Wi-Fi driver work on this PC.
-
-**The Android trigger does not reach Windows?**
-- Confirm the listener is bound to UDP port `8888` and the scheduled task is running.
-- Confirm Android and Windows are on a network that allows local broadcast traffic.
-- Check the Windows firewall rule and ensure the Android trigger port matches the listener's `-Port` value.
-- Guest Wi-Fi isolation, VLANs, VPNs, and router filtering can block broadcast packets.
-
-**The trigger is logged, but projection does not start?**
-- Check the exact TV display name passed to `-TargetDeviceName`.
-- Run `-TestNow` while the TV is waiting for Miracast.
-- Inspect the listener log for WinRT errors and whether a TCP session on port `7236` was detected.
-- If Windows cannot connect to the TV manually, resolve that Windows/TV/driver issue first.
-
-**The TV disconnects from normal Wi-Fi while waiting?**
-Some Miracast implementations switch to Wi-Fi Direct. Behavior depends on the TV, adapter, and driver; it is not necessarily a failure of the UDP trigger itself.
-
-Detailed commands and scheduled-task troubleshooting are in [`docs/windows-setup.md`](docs/windows-setup.md).
-
-## Security and privacy
-
-- The listener accepts small UDP trigger messages from the local network. **Do not expose its ports to the public internet or forward them from your router.**
-- Keep firewall access scoped to the local subnet.
-- Logs may contain local device names and LAN addresses; review them before sharing.
-- The project does not require a cloud service or external account.
-
-## Contributing and bug reports
-
-Connection issues are hardware- and driver-dependent, so useful diagnostics are more helpful than a report that says only “it does not work.” Before opening an issue, check the troubleshooting guide and include, where possible:
-
-- TV model, Android/Google TV version, and receiver app/mode.
-- Windows version and Wi-Fi adapter/driver.
-- Whether Windows lists the TV in the `-Diag` output.
-- Whether the UDP trigger appears in the listener log.
-- The relevant log lines and the exact step that fails.
-
-Remove private IP addresses, device identifiers, or other sensitive details before posting logs publicly. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and issue-reporting guidance.
-
-## License
-
-Miracast AutoConnect is licensed under the [MIT License](LICENSE).
+Maintained by [Denys Septa](https://github.com/DenysSepta).

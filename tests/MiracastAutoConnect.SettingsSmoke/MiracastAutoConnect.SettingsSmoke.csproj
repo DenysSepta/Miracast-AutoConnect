@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/MiracastAutoConnect.Desktop/Models/AppSettings.cs" Link="AppSettings.cs" />
+    <Compile Include="../../src/MiracastAutoConnect.Desktop/Services/SettingsService.cs" Link="SettingsService.cs" />
+    <Compile Include="../../src/MiracastAutoConnect.Desktop/Services/NetworkService.cs" Link="NetworkService.cs" />
+  </ItemGroup>
+</Project>

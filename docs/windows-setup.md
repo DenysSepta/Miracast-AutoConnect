@@ -1,5 +1,7 @@
 # Windows setup and troubleshooting
 
+For the desktop app, follow [Quick start](../README.md#quick-start). Its built-in listener manager handles firewall prompts, per-TV ports and logs. The sections below cover the standalone PowerShell alternative. Run only one listener on each port.
+
 ## Before you start
 
 1. Confirm Windows supports wireless projection and the Wi-Fi adapter/driver is enabled.
@@ -51,7 +53,7 @@ The log is located beside the script. If you copy the script elsewhere, use that
 .\scripts\windows\miracast_connect.ps1 -Install -Port 8888 -TargetDeviceName "YOUR TV NAME"
 ```
 
-If changing the listener port, also update `NetworkConfig.kt` in the Android app, rebuild/reinstall the app, and adjust the firewall rule. The Android app sends compatibility packets to port 7250 as well; this does not change Windows' device-discovery behavior.
+When changing the listener port, sync the same port and PC address to the TV from the desktop app and review the firewall rule. Broadcast mode uses the default port. The Android app sends compatibility packets to port 7250 as well; this does not change Windows' device-discovery behavior.
 
 ## Remove the scheduled task and firewall rule
 

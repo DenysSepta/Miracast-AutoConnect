@@ -1,0 +1,1 @@
+Placeholder used only in the isolated WPF smoke test.

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF><DefineConstants>$(DefineConstants);TV_LAB</DefineConstants>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <StartupObject>MiracastAutoConnect.MainWindow</StartupObject>
+    <Desktop>../../src/MiracastAutoConnect.Desktop</Desktop>
+  </PropertyGroup>
+  <!-- Real ADB path, fixture Windows services. This project is opt-in. -->
+  <ItemGroup>
+    <Compile Include="$(Desktop)/Services/ConnectionProgress.cs"/>
+    <ApplicationDefinition Include="$(Desktop)/App.xaml" Link="App.xaml"/>
+    <Page Include="$(Desktop)/MainWindow.xaml" Link="MainWindow.xaml"/>
+    <Page Include="$(Desktop)/Presentation/QuickSetupView.xaml" Link="Presentation/QuickSetupView.xaml"/>
+    <Compile Include="$(Desktop)/MainWindow*.cs;$(Desktop)/Models/*.cs;$(Desktop)/GlobalUsings.cs"/>
+    <Compile Include="$(Desktop)/Services/AdbToolManager.cs;$(Desktop)/Services/AndroidBuildToolsManager.cs;$(Desktop)/Services/ApkSignatureService.cs;$(Desktop)/Services/JavaRuntimeManager.cs"/>
+    <Compile Include="$(Desktop)/Presentation/QuickSetupView.xaml.cs;$(Desktop)/Presentation/StatusPresentation.cs"/>
+    <Compile Include="$(Desktop)/Services/AdbService.cs;$(Desktop)/Services/AdbDiscoveryFeedback.cs;$(Desktop)/Services/TvAppService.cs;$(Desktop)/Services/Remote*.cs;$(Desktop)/Services/SettingsService.cs;$(Desktop)/Services/WirelessDisplayDiscovery.cs"/>
+    <Compile Include="../MiracastAutoConnect.SetupSmoke/OfflineServices.cs;$(Desktop)/Services/ProcessRunner.cs"/><None Include="$(Desktop)/companion/MiracastAutoConnect.apk" Link="companion/MiracastAutoConnect.apk" TargetPath="companion/MiracastAutoConnect.apk" CopyToOutputDirectory="Always"/>
+  </ItemGroup>
+</Project>

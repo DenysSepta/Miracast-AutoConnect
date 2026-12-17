@@ -4,7 +4,7 @@ Thanks for helping improve Miracast AutoConnect. Wireless projection depends on 
 
 ## Before opening an issue
 
-1. Read the [README troubleshooting section](README.md#troubleshooting-where-to-start) and [Windows setup guide](docs/windows-setup.md).
+1. Read the [README troubleshooting section](README.md#troubleshooting) and [Windows setup guide](docs/windows-setup.md).
 2. Identify the stage that fails:
    - the TV receiver does not open;
    - Windows does not discover the TV;
@@ -19,6 +19,10 @@ Thanks for helping improve Miracast AutoConnect. Wireless projection depends on 
    - relevant log excerpts and the exact command used.
 
 Please redact private IP addresses, device identifiers, usernames, and any other sensitive information before posting logs.
+
+## Local checks
+
+Use the [build and test guide](docs/build.md). Keep signing material, generated packages and local device data out of commits. Test code changes on offline fixtures before using a TV.
 
 ## Pull requests
 

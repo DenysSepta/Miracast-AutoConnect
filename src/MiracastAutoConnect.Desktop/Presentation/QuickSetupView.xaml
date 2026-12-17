@@ -1,0 +1,261 @@
+<UserControl x:Class="MiracastAutoConnect.Presentation.QuickSetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:local="clr-namespace:MiracastAutoConnect.Presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource PrimaryTextBrush}" Background="{StaticResource WindowBrush}">
+    <UserControl.Resources>
+        <local:WorkspaceFitsColumns x:Key="WideSetup"/>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="20"/>
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+            <Setter Property="Padding" Value="0,10,0,6"/>
+        </Style>
+        <Style x:Key="SideLink" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <Style x:Key="DeviceLine" TargetType="Path">
+            <Setter Property="Stroke" Value="#ACBDFF"/>
+            <Setter Property="StrokeThickness" Value="2.4"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,1,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Width" Value="196"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WideSetup}}" Value="False">
+                            <Setter Property="Width" Value="179"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel Margin="18,22,18,14">
+                <DockPanel DockPanel.Dock="Top" Margin="1,0,0,18">
+                    <Image Width="35" Height="35" Source="{StaticResource AppSymbol}" Margin="0,0,9,0"/>
+                    <StackPanel>
+                        <TextBlock Text="AutoConnect" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="Miracast   /   1.2" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </DockPanel>
+                <Button DockPanel.Dock="Bottom" x:Name="Skip" Content="Skip quick setup" Style="{StaticResource QuietButton}" Margin="0,10,0,0"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock x:Name="RailTitle" Text="QUICK SETUP" FontWeight="SemiBold" FontSize="11" Foreground="#8F9AB1" Margin="6,14,0,15"/>
+                        <ItemsControl x:Name="Phases">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Width="1" Margin="0,26,0,0" Background="#343C4F" Visibility="{Binding Connector}"/>
+                                        <Border x:Name="Circle" Width="26" Height="26" VerticalAlignment="Top" CornerRadius="13" Background="#171C27" BorderBrush="#343C4F" BorderThickness="1">
+                                            <Grid>
+                                                <Ellipse x:Name="Dot" Width="6" Height="6" Fill="#54617C"/>
+                                                <Path x:Name="Tick" Data="M0,5 L4,9 L12,0" Stroke="#83E3C5" StrokeThickness="1.7" StrokeLineJoin="Round"
+                                                      VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed"/>
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock x:Name="Name" Grid.Column="1" Text="{Binding Title}" Foreground="#A2ADC1" VerticalAlignment="Top" Margin="9,4,0,0"/>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Active}" Value="True">
+                                            <Setter TargetName="Name" Property="Foreground" Value="White"/>
+                                            <Setter TargetName="Name" Property="FontWeight" Value="SemiBold"/>
+                                            <Setter TargetName="Circle" Property="Background" Value="#5266D7"/>
+                                            <Setter TargetName="Circle" Property="BorderBrush" Value="#899AF9"/>
+                                            <Setter TargetName="Dot" Property="Fill" Value="White"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Done}" Value="True">
+                                            <Setter TargetName="Circle" Property="Background" Value="#153135"/>
+                                            <Setter TargetName="Circle" Property="BorderBrush" Value="#225451"/>
+                                            <Setter TargetName="Dot" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <DockPanel Margin="18,14,24,0">
+                <Button x:Name="Back" Style="{StaticResource QuietButton}" Margin="0,0,8,0" AutomationProperties.Name="Back">
+                    <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72B;" Margin="0,2,9,0"/><TextBlock Text="Back"/></StackPanel>
+                </Button>
+                <TextBlock x:Name="Device" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="{StaticResource SecondaryTextBrush}"/>
+            </DockPanel>
+            <ScrollViewer Grid.Row="1" x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Center">
+                <Grid MinHeight="{Binding ViewportHeight, ElementName=Page}">
+                <StackPanel MaxWidth="512" VerticalAlignment="Center" Margin="26,4,26,12">
+                    <Viewbox x:Name="Art" Height="148" Stretch="Uniform" StretchDirection="DownOnly" Margin="0,0,0,14">
+                        <Canvas Width="380" Height="148">
+                            <Ellipse Width="380" Height="148">
+                                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#384F9D" Offset="0"/><GradientStop Color="#00384F9D" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                            </Ellipse>
+                            <Path Data="M41,126 H339 M109,136 H270" Stroke="#37405D" StrokeThickness="1"/>
+                            <Path Data="M59,62 h8 M63,58 v8 M289,28 h8 M293,24 v8 M312,84 h6 M315,81 v6" Stroke="#768AE1" StrokeThickness="1.6"/>
+                            <Canvas x:Name="DevicesArt">
+                            <Path Style="{StaticResource DeviceLine}" Data="M177,99 H207 L210,111 H174 Z M161,112 H223" Fill="#283555"/>
+                            <Rectangle Canvas.Left="104" Canvas.Top="16" Width="174" Height="87" RadiusX="8" RadiusY="8" Stroke="#AEBFFF" StrokeThickness="2.4" Fill="#1B2442"/>
+                            <Rectangle Canvas.Left="111" Canvas.Top="23" Width="160" Height="73" RadiusX="4" RadiusY="4">
+                                <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#6279E2" Offset="0"/><GradientStop Color="#344493" Offset=".54"/><GradientStop Color="#283061" Offset="1"/>
+                                </LinearGradientBrush></Rectangle.Fill>
+                            </Rectangle>
+                            <Path Data="M111,89 Q155,56 201,81 Q240,99 271,49 V96 H111Z" Fill="#4051A6"/>
+                            <Path Data="M111,68 Q161,103 223,80 Q257,68 271,75 V96 H111Z" Fill="#303D80"/>
+                            <Canvas x:Name="Signal">
+                            <Path Style="{StaticResource DeviceLine}" Stroke="#E5ECFF" StrokeThickness="3.3" Data="M168,48 Q191,28 215,48 M176,56 Q191,43 207,56 M184,64 Q191,58 199,64"/>
+                            <Ellipse Width="7" Height="7" Fill="White" Canvas.Left="188" Canvas.Top="69"/>
+                            </Canvas>
+                            <Path x:Name="WindowsMark" Fill="#F3F6FF" Data="M170,39 H189 V58 H170Z M193,39 H212 V58 H193Z M170,62 H189 V81 H170Z M193,62 H212 V81 H193Z"/>
+                            <Canvas x:Name="SuccessMark">
+                                <Ellipse Canvas.Left="168" Canvas.Top="36" Width="46" Height="46" Fill="#224F5A" Stroke="#91F5D4" StrokeThickness="2"/>
+                                <Path Data="M179,60 L187,68 L203,50" Style="{StaticResource DeviceLine}" Stroke="#AEFFE4" StrokeThickness="3.5"/>
+                            </Canvas>
+                            <Rectangle Canvas.Left="64" Canvas.Top="73" Width="78" Height="49" RadiusX="5" RadiusY="5" Stroke="#B8CBFF" StrokeThickness="2.2" Fill="#17213F"/>
+                            <Path Data="M70,80 H136 V115 H70Z" Fill="#4257AB"/>
+                            <Path Data="M70,104 Q100,84 136,105 V115 H70Z" Fill="#7189EA"/>
+                            <Path Style="{StaticResource DeviceLine}" Fill="#93A7E5" Data="M55,120 H151 L147,125 H60Z"/>
+                            <Canvas RenderTransformOrigin="0,0">
+                                <Canvas.RenderTransform><RotateTransform Angle="13" CenterX="271" CenterY="97"/></Canvas.RenderTransform>
+                                <Rectangle Canvas.Left="259" Canvas.Top="65" Width="25" Height="61" RadiusX="9" RadiusY="9" Stroke="#ACC0FF" StrokeThickness="2" Fill="#202A4B"/>
+                                <Ellipse Width="15" Height="15" Canvas.Left="264" Canvas.Top="78" Stroke="#91A9FF" StrokeThickness="2"/>
+                                <Path Data="M267,99 h2 M274,99 h2 M267,105 h2 M274,105 h2 M267,111 h2 M274,111 h2" Stroke="#89A0F9" StrokeThickness="2.5"/>
+                                <Ellipse Width="4" Height="4" Canvas.Left="269.5" Canvas.Top="69" Fill="#85E5CF"/>
+                            </Canvas>
+                            </Canvas>
+                            <Canvas x:Name="RemoteArt">
+                                <Path Data="M140,30 Q90,66 140,102 M152,42 Q119,67 152,90 M240,30 Q290,66 240,102 M228,42 Q261,67 228,90"
+                                      Style="{StaticResource DeviceLine}" Stroke="#718BF1"/>
+                                <Rectangle Canvas.Left="165" Canvas.Top="9" Width="50" Height="116" RadiusX="19" RadiusY="19" Fill="#253267" Stroke="#BCCAFF" StrokeThickness="2.5"/>
+                                <Ellipse Canvas.Left="173" Canvas.Top="34" Width="34" Height="34" Fill="#5169CB" Stroke="#C7D6FF" StrokeThickness="2"/>
+                                <Ellipse Canvas.Left="183" Canvas.Top="44" Width="14" Height="14" Fill="#CEDAFF"/>
+                                <Ellipse Canvas.Left="186" Canvas.Top="18" Width="8" Height="8" Fill="#8EE5D1"/>
+                                <Path Data="M179,79 H185 M195,79 H201 M179,91 H185 M195,91 H201 M179,103 H185 M195,103 H201"
+                                      Style="{StaticResource DeviceLine}" StrokeThickness="5"/>
+                            </Canvas>
+                            <Canvas x:Name="PermissionArt">
+                                <Path Style="{StaticResource DeviceLine}" Fill="#314491" Data="M190,12 Q213,28 239,32 V56 Q239,99 190,124 Q141,99 141,56 V32 Q167,28 190,12 Z"/>
+                                <Path Style="{StaticResource DeviceLine}" Stroke="#667FEB" Data="M190,23 Q209,35 229,40 V56 Q229,92 190,113 Q151,92 151,56 V40 Q171,35 190,23 Z"/>
+                                <Path Style="{StaticResource DeviceLine}" Stroke="#E4EAFF" StrokeThickness="5" Data="M169,65 L183,79 L212,49"/>
+                            </Canvas>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock x:Name="Counter" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" FontSize="12" TextAlignment="Center" Margin="0,0,0,9"/>
+                    <TextBlock x:Name="Title" FontSize="28" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"/>
+                    <TextBlock x:Name="Intro" Style="{StaticResource Hint}" TextAlignment="Center" FontSize="14" LineHeight="22" Margin="0,10,0,22"/>
+                    <StackPanel x:Name="Fields" Visibility="Collapsed">
+                        <StackPanel x:Name="Tools">
+                            <Border x:Name="ToolsCard" Style="{StaticResource Surface}">
+                                <StackPanel>
+                                    <DockPanel x:Name="AdbRow">
+                                        <TextBlock DockPanel.Dock="Right" x:Name="AdbState" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE756;" FontSize="18" VerticalAlignment="Center" Foreground="#AAB9FC" Margin="0,0,13,0"/>
+                                        <StackPanel><TextBlock Text="Android Debug Bridge" FontWeight="SemiBold"/><TextBlock x:Name="AdbHelp" Style="{StaticResource Hint}" Text="Connects this PC to your TV" FontSize="12"/></StackPanel>
+                                    </DockPanel>
+                                    <Border Height="1" Background="{StaticResource DividerBrush}"/>
+                                    <DockPanel x:Name="ApkRow">
+                                        <TextBlock DockPanel.Dock="Right" x:Name="ApkState" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7B8;" FontSize="18" VerticalAlignment="Center" Foreground="#AAB9FC" Margin="0,0,13,0"/>
+                                        <StackPanel><TextBlock Text="TV companion" FontWeight="SemiBold"/><TextBlock x:Name="ApkHelp" Style="{StaticResource Hint}" Text="Android installer (.apk)" FontSize="12"/></StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Button x:Name="Build" Content="Build from local source…" Style="{StaticResource SideLink}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel x:Name="Connect">
+                            <Label Target="{Binding ElementName=Endpoint}" Content="TV or connection address (IP:port)"/>
+                            <ComboBox x:Name="Endpoint" IsEditable="True" IsTextSearchEnabled="False"/>
+                            <TextBlock x:Name="Found" Margin="0,6,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Expander x:Name="Pair" Header="Pair with a six-digit code" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Open Pair device with pairing code on your TV. Enter that screen’s address and code below. Keep the connection port above." Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="118"/></Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,12,0">
+                                            <Label Target="{Binding ElementName=PairAddress}" Content="Pairing address (IP:port)"/>
+                                            <ComboBox x:Name="PairAddress" IsEditable="True"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <Label Target="{Binding ElementName=Code}" Content="Pairing code"/>
+                                            <TextBox x:Name="Code" MaxLength="6" TextAlignment="Center" FontFamily="Consolas" FontSize="16"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                        <StackPanel x:Name="Sync">
+                            <Border Style="{StaticResource Surface}" Padding="14,10" Margin="0,0,0,4">
+                                <DockPanel>
+                                    <Path Stroke="#83E3C5" StrokeThickness="2" StrokeLineJoin="Round" Data="M0,6 L5,11 L16,0" VerticalAlignment="Center" Margin="0,0,11,0"/>
+                                    <TextBlock Text="Remote button" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="KeySummary" FontWeight="SemiBold" TextAlignment="Right" TextWrapping="Wrap" Margin="12,0,0,0"/>
+                                </DockPanel>
+                            </Border>
+                            <Label Target="{Binding ElementName=Receiver}" Content="Screen mirroring app on the TV"/>
+                            <ComboBox x:Name="Receiver" IsEditable="True" IsTextSearchEnabled="True"/>
+                            <Expander x:Name="NetworkOptions" Header="Network settings" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <Label Target="{Binding ElementName=Address}" Content="PC network adapter"/>
+                                    <ComboBox x:Name="Address" DisplayMemberPath="DisplayName"/>
+                                    <Label Target="{Binding ElementName=Port}" Content="Listener port (UDP)"/>
+                                    <TextBox x:Name="Port" MaxLength="5"/>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                        <ListBox x:Name="Displays" ItemTemplate="{StaticResource DisplayChoice}" AutomationProperties.Name="Verified wireless displays" Background="#10131B"
+                                 BorderBrush="{StaticResource DividerBrush}" MaxHeight="166"/>
+                        <Border x:Name="Startup" Style="{StaticResource Surface}">
+                            <StackPanel>
+                                <CheckBox x:Name="Login" Content="Open AutoConnect at Windows sign-in"/>
+                                <Border Style="{StaticResource RowDivider}"/>
+                                <CheckBox x:Name="Listeners" Content="Listen for remotes when AutoConnect opens"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="Detail" TextAlignment="Center" Margin="0,12,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button x:Name="Alternative" Style="{StaticResource SideLink}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                </Grid>
+            </ScrollViewer>
+            <Border Grid.Row="2" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Padding="26,10,26,19">
+                <StackPanel MaxWidth="512">
+                    <ProgressBar x:Name="Busy" Height="2" Foreground="{StaticResource AccentBrush}" Background="{StaticResource DividerBrush}" Visibility="Collapsed"/>
+                    <ContentControl Style="{StaticResource StatusStrip}" MaxHeight="80">
+                        <TextBlock x:Name="Status" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
+                    </ContentControl>
+                    <Button x:Name="Next" Style="{StaticResource PrimaryButton}" FontSize="14" Height="43" Margin="0,9,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

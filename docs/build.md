@@ -1,0 +1,28 @@
+# Build and test
+
+Use Windows x64 with .NET 8 SDK, Windows PowerShell 5.1, PowerShell 7, Python 3.11, JDK 17, Android SDK Platform 36.1 and Build Tools 36.0.0. Set ANDROID_HOME to the SDK root. Run the following in PowerShell 7 from the repository root.
+
+## Local development
+
+```powershell
+./android-companion/gradlew.bat -p android-companion :app:assembleDebug
+$apk = 'android-companion/app/build/outputs/apk/debug/app-debug.apk'
+New-Item -ItemType Directory -Force src/MiracastAutoConnect.Desktop/companion
+Copy-Item $apk src/MiracastAutoConnect.Desktop/companion/MiracastAutoConnect.apk
+dotnet build src/MiracastAutoConnect.Desktop -c Release
+./scripts/test.ps1
+./scripts/package.ps1 -Apk $apk
+```
+
+Local packages in `artifacts/release` contain your debug APK. Keep them separate from public releases. The optional in-app source builder needs Gradle 9.4.1 on PATH. The command-line build uses the included Gradle wrapper.
+
+The offline checks exercise the WPF wizard with fake services, configuration acknowledgements, key capture, settings, recovery, notification sequences, discovery, reconnect and Android Accessibility metadata. No real TV is needed. The [emulator suite](../tests/AndroidTvLab/README.md) has separate prerequisites. Verify video, OEM keys, native notification visibility and device-specific behavior on hardware.
+
+## Maintainer release
+
+1. Update both version strings, increment Android versionCode, review the release notes and verify the source on Windows. Keep the public certificate fingerprint in `android-companion/signing-cert.sha256`.
+2. Configure Actions secrets `ANDROID_RELEASE_KEYSTORE` (base64 PKCS12, alias `miracast`) and `ANDROID_RELEASE_PASSWORD`. Back up signing material securely outside the repository. Future Android updates need the same signing identity.
+3. Push a reviewed version tag such as `v1.2.0`. The [release workflow](../.github/workflows/release.yml) validates versions, runs tests, builds the APK, verifies its signer, bundles the desktop and publishes the assets. Signing secrets are used only by the signing step.
+4. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. The site source is `docs/` on main.
+
+Keep credentials, generated binaries, ADB keys and device logs out of commits. Never send release signing material to contributors.

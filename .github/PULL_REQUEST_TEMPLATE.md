@@ -4,11 +4,11 @@ Describe what this pull request changes and why.
 
 ## Changes
 
-- 
+- Describe the user-visible change.
 
 ## Testing
 
-- [ ] Built the Android app / checked the PowerShell scripts, as applicable.
+- [ ] Built the affected projects and ran the relevant checks in scripts/test.ps1.
 - [ ] Tested the affected workflow on real hardware, or explained why hardware testing was not possible.
 - [ ] Checked that existing documented behavior is not unintentionally changed.
 

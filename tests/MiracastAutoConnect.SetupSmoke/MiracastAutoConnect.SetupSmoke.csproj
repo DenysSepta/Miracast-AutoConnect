@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <StartupObject>MiracastAutoConnect.MainWindow</StartupObject>
+    <Desktop>../../src/MiracastAutoConnect.Desktop</Desktop>
+  </PropertyGroup>
+  <!-- Compile the real views against offline services. Never include the desktop
+       startup, process launcher, registry access or Windows listener. -->
+  <ItemGroup>
+    <Compile Include="$(Desktop)/Services/ConnectionProgress.cs"/>
+    <ApplicationDefinition Include="$(Desktop)/App.xaml" Link="App.xaml"/>
+    <Page Include="$(Desktop)/MainWindow.xaml" Link="MainWindow.xaml"/>
+    <Page Include="$(Desktop)/Presentation/QuickSetupView.xaml" Link="Presentation/QuickSetupView.xaml"/>
+    <Compile Include="$(Desktop)/MainWindow*.cs;$(Desktop)/Models/*.cs;$(Desktop)/GlobalUsings.cs"/>
+    <Compile Include="$(Desktop)/Presentation/QuickSetupView.xaml.cs;$(Desktop)/Presentation/StatusPresentation.cs"/>
+    <Compile Include="$(Desktop)/Services/AdbService.cs;$(Desktop)/Services/AdbDiscoveryFeedback.cs;$(Desktop)/Services/TvAppService.cs;$(Desktop)/Services/Remote*.cs;$(Desktop)/Services/SettingsService.cs;$(Desktop)/Services/WirelessDisplayDiscovery.cs"/>
+    <None Include="Fixture.txt" Link="companion/MiracastAutoConnect.apk" TargetPath="companion/MiracastAutoConnect.apk" CopyToOutputDirectory="Always"/>
+  </ItemGroup>
+</Project>

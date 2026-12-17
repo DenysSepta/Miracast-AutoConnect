@@ -1,0 +1,70 @@
+name: Build and publish
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: read
+concurrency: release-${{ github.ref }}
+jobs:
+  release:
+    if: github.repository == 'DenysSepta/Miracast-AutoConnect'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate release version
+        run: |
+          $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'Unexpected release tag' }
+          if (!(Select-String -Quiet -SimpleMatch "versionName = ""$v""" android-companion/app/build.gradle.kts)) { throw 'APK version mismatch' }
+          if (!(Select-String -Quiet -SimpleMatch "<Version>$v</Version>" src/MiracastAutoConnect.Desktop/*.csproj)) { throw 'Windows version mismatch' }
+      - name: Run offline tests
+        run: ./scripts/test.ps1
+      - name: Build Android TV companion
+        working-directory: android-companion
+        run: |
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-36.1' 'build-tools;36.0.0'
+          if ($LASTEXITCODE) { throw 'Android SDK setup failed' }
+          ./gradlew.bat --no-daemon :app:assembleRelease
+      - name: Sign and verify APK
+        env:
+          ANDROID_RELEASE_KEYSTORE: ${{ secrets.ANDROID_RELEASE_KEYSTORE }}
+          ANDROID_RELEASE_PASSWORD: ${{ secrets.ANDROID_RELEASE_PASSWORD }}
+        run: |
+          $key = Join-Path $env:RUNNER_TEMP 'android-release.p12'
+          try {
+            [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:ANDROID_RELEASE_KEYSTORE))
+            Remove-Item Env:ANDROID_RELEASE_KEYSTORE
+            $env:ANDROID_RELEASE_PASSWORD = $env:ANDROID_RELEASE_PASSWORD.Trim()
+            $signer = "$env:ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar"
+            java -jar $signer sign --ks $key --ks-type PKCS12 --ks-key-alias miracast --ks-pass env:ANDROID_RELEASE_PASSWORD --out "$env:RUNNER_TEMP/companion.apk" android-companion/app/build/outputs/apk/release/app-release-unsigned.apk
+            if ($LASTEXITCODE) { throw 'Signing failed' }
+            $info = java -jar $signer verify --print-certs "$env:RUNNER_TEMP/companion.apk"
+            $expected = (Get-Content android-companion/signing-cert.sha256 -Raw).Trim()
+            if ($LASTEXITCODE -or $expected -notmatch '^[a-f0-9]{64}$' -or !($info -match "certificate SHA-256 digest: $expected$")) { throw 'Unexpected signing certificate' }
+          } finally {
+            Remove-Item -LiteralPath $key -Force -ErrorAction SilentlyContinue
+          }
+      - name: Package portable Windows app and checksums
+        run: ./scripts/package.ps1 -Apk "$env:RUNNER_TEMP/companion.apk"
+      - name: Publish the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME --verify-tag --title "Miracast AutoConnect $env:GITHUB_REF_NAME" --notes-file docs/release.md --draft artifacts/release/MiracastAutoConnect-win-x64.zip artifacts/release/MiracastAutoConnect.apk artifacts/release/SHA256SUMS.txt
+          if ($LASTEXITCODE) { throw 'Draft creation failed' }
+          gh release edit $env:GITHUB_REF_NAME --draft=false --latest

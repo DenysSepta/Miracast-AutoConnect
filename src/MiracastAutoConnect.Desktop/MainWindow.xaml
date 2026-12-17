@@ -1,0 +1,618 @@
+<Window x:Class="MiracastAutoConnect.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:MiracastAutoConnect.Presentation"
+        Icon="{StaticResource AppSymbol}" Title="Miracast AutoConnect" Width="1140" Height="764" MinWidth="650" MinHeight="420"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource PrimaryTextBrush}"
+        FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" Loaded="Window_Loaded">
+    <Window.Resources>
+
+        <ui:WorkspaceFitsColumns x:Key="WorkspaceFitsColumns"/>
+        <Style x:Key="TvRail" TargetType="StackPanel">
+            <Setter Property="Grid.Column" Value="1"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ActualWidth, ElementName=PageScroll, Converter={StaticResource WorkspaceFitsColumns}}" Value="True">
+                    <Setter Property="Grid.Column" Value="0"/>
+                    <Setter Property="Width" Value="260"/>
+                    <Setter Property="Margin" Value="0,0,32,0"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TvDetails" TargetType="StackPanel">
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="Grid.Row" Value="1"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ActualWidth, ElementName=PageScroll, Converter={StaticResource WorkspaceFitsColumns}}" Value="True">
+                    <Setter Property="Grid.Row" Value="0"/>
+                    <Setter Property="Grid.RowSpan" Value="3"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DiscoverAction" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasItems, ElementName=TvProfilesList}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PageHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="SectionHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="HelpText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="ActionFeedback" TargetType="TextBlock" BasedOn="{StaticResource HelpText}">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+        </Style>
+        <Style x:Key="DiagnosticOutput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="MaxHeight" Value="180"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Background" Value="#10131B"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="BorderBrush" Value="#354054"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="Label">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,10,0,5"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+        </Style>
+        <Style x:Key="SectionPanel" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+            <Setter Property="Padding" Value="0,14,0,0"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+        <Style x:Key="SelectedTvSection" TargetType="Border" BasedOn="{StaticResource SectionPanel}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedIndex, ElementName=TvProfilesList}" Value="-1">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SelectedTvControls" TargetType="StackPanel">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedIndex, ElementName=TvProfilesList}" Value="-1">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Preference" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="NavAction" TargetType="Button" BasedOn="{StaticResource QuietButton}">
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <DockPanel>
+                            <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Style="{StaticResource Glyph}" FontSize="15" Foreground="{StaticResource SecondaryTextBrush}"/>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SideNavItem" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+            <Setter Property="Padding" Value="13,11"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="7"
+                                BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                            <DockPanel>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Width="30" VerticalAlignment="Center"
+                                           Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#1B202C"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#262F51"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#39497F"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Compact">
+                    <Setter Property="Padding" Value="13,7"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DevicePage" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><DataTrigger Binding="{Binding SelectedIndex, ElementName=SectionNavigation}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+        </Style>
+        <Style x:Key="ConnectionPage" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><DataTrigger Binding="{Binding SelectedIndex, ElementName=SectionNavigation}" Value="1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+        </Style>
+        <Style x:Key="DiagnosticsPage" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><DataTrigger Binding="{Binding SelectedIndex, ElementName=SectionNavigation}" Value="2"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+        </Style>
+        <Style x:Key="SettingsPage" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><DataTrigger Binding="{Binding SelectedIndex, ElementName=SectionNavigation}" Value="3"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource WindowBrush}">
+      <Grid x:Name="Workspace">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="196"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.RowSpan="2" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,1,0">
+            <DockPanel x:Name="NavigationRail" Margin="14,22,14,12" LastChildFill="True" SizeChanged="NavigationRail_SizeChanged">
+                <StackPanel DockPanel.Dock="Top">
+                    <DockPanel x:Name="Brand" Margin="5,0,0,28">
+                        <Image Width="35" Height="35" Source="{StaticResource AppSymbol}" Margin="0,0,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="AutoConnect" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Miracast   /   1.2" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Button x:Name="QuickSetupButton" Click="QuickSetup_Click" Style="{StaticResource PrimaryButton}" Margin="0,0,0,20" Height="39" AutomationProperties.Name="Quick setup">
+                        <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" Margin="0,1,9,0"/><TextBlock Text="Quick setup"/></StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Background="{StaticResource DividerBrush}" Height="1" Margin="2,7"/>
+                    <Button x:Name="HideToTrayButton" Tag="&#xE74B;" Content="Hide to tray" Click="HideToTray_Click" Style="{StaticResource NavAction}"/>
+                    <Button Tag="&#xE8BB;" Content="Exit" Click="Exit_Click" Style="{StaticResource NavAction}"/>
+                </StackPanel>
+                <ListBox x:Name="SectionNavigation" Background="Transparent" BorderThickness="0" Padding="0"
+                         VerticalAlignment="Top" ItemContainerStyle="{StaticResource SideNavItem}"
+                         SelectionChanged="SectionNavigation_SelectionChanged" AutomationProperties.Name="Sections">
+                    <ListBoxItem Tag="&#xE7F4;" Content="Devices" IsSelected="True"/>
+                    <ListBoxItem Tag="&#xEBC6;" Content="Projection"/>
+                    <ListBoxItem Tag="&#xE9D9;" Content="Diagnostics"/>
+                    <ListBoxItem Tag="&#xE713;" Content="Settings"/>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="Pages" MaxWidth="940" Margin="30,26,26,14">
+                <StackPanel Style="{StaticResource DevicePage}">
+                    <TextBlock Text="Your TVs" Style="{StaticResource PageHeading}"/>
+                    <TextBlock Text="Manage TV connections, companion apps and remote buttons." Style="{StaticResource HelpText}" Margin="0,0,0,14"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                      <StackPanel Style="{StaticResource TvRail}">
+                    <Border Style="{StaticResource SectionPanel}">
+                        <StackPanel>
+                            <TextBlock Text="Saved TVs" Style="{StaticResource SectionHeading}"/>
+                            <Grid>
+                                <ListBox x:Name="TvProfilesList" MinHeight="45" MaxHeight="126" Background="{StaticResource SidebarBrush}"
+                                         Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="#354054"
+                                         AutomationProperties.Name="Saved televisions" SelectionChanged="TvProfilesList_SelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel ToolTip="{Binding DisplayName}">
+                                                <TextBlock Text="&#xE7F4;" Style="{StaticResource Glyph}"/>
+                                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Text="No saved televisions yet."
+                                           Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource HelpText}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasItems, ElementName=TvProfilesList}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <StackPanel Style="{StaticResource SelectedTvControls}">
+                                <Expander x:Name="EditProfile" Header="Edit TV profile" Margin="0,8,0,0">
+                                  <StackPanel>
+                                <Label Content="Profile name" Target="{Binding ElementName=TvDisplayNameBox}" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="TvDisplayNameBox" Padding="8" Background="#10131B"
+                                         Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="#354054"/>
+                                <WrapPanel Margin="0,9,0,0">
+                                    <Button Content="Save name" Click="SaveProfileName_Click"/>
+                                    <Button Content="Remove profile" Foreground="#FFB7B0" Click="RemoveProfile_Click"/>
+                                </WrapPanel>
+                                  </StackPanel>
+                                </Expander>
+                            <Expander x:Name="ApkTools" Header="APK tools and recovery" Margin="0,8,0,0">
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button x:Name="InstallCustomApkButton" Content="Choose APK…" Click="InstallCustomCompanionApk_Click"/>
+                                    <Button x:Name="InspectSignatureButton" Content="Inspect signature" Click="InspectCompanionSignature_Click"/>
+                                    <Button x:Name="RecoverCompanionButton" Content="Recover previous APK" IsEnabled="False" Click="RecoverCompanionBackup_Click"/>
+                                </WrapPanel>
+                            </Expander>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                      </StackPanel>
+                      <StackPanel x:Name="ManualSetup" Style="{StaticResource TvRail}" Grid.Row="2">
+                    <Border Style="{StaticResource SectionPanel}">
+                        <StackPanel>
+                            <TextBlock Text="Manual setup" Style="{StaticResource SectionHeading}"/>
+                            <TextBlock Text="Enable debugging on your TV, then search the local network." Style="{StaticResource HelpText}" Margin="0,0,0,10"/>
+                            <Button x:Name="CheckAdbButton" Style="{StaticResource DiscoverAction}" Margin="0" Click="CheckAdb_Click" AutomationProperties.Name="Find TVs">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" Foreground="White" FontSize="14"/>
+                                    <TextBlock Text="Find TVs"/>
+                                </StackPanel>
+                            </Button>
+                            <ContentControl Style="{StaticResource StatusStrip}">
+                                <TextBlock x:Name="AdbDiscoveryStatus" Style="{StaticResource ActionFeedback}" AutomationProperties.LiveSetting="Polite"/>
+                            </ContentControl>
+                            <Expander Header="TV debugging help" Margin="0,9,0,0">
+                                <StackPanel Margin="0,7,0,0">
+                                    <TextBlock Text="Open TV Settings → About. Select Build seven times (the name varies by model). Open Developer options and enable Network debugging or Wireless debugging. Keep the TV and PC on the same home network, then try discovery again." Style="{StaticResource HelpText}"/>
+                                    <TextBlock Style="{StaticResource HelpText}" Margin="0,5,0,0">
+                                        <Hyperlink Command="{x:Static ui:SetupHelp.DeveloperOptions}" Foreground="{StaticResource AccentBrush}">Official Android instructions</Hyperlink>
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource HelpText}" Margin="0,6,0,0">
+                                        <Hyperlink Command="{x:Static ui:SetupHelp.PlatformTools}" Foreground="{StaticResource AccentBrush}">Download Platform-Tools</Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Expander>
+                            <Button x:Name="AdbDiagnosticsButton" Style="{StaticResource QuietButton}" Foreground="{StaticResource AccentBrush}" Content="View discovery details" Click="OpenDiagnostics_Click" HorizontalAlignment="Left" Visibility="Collapsed" Margin="0,6,0,0"/>
+                            <Expander x:Name="ManualAdbDetails" Header="Enter TV address" IsExpanded="False" Margin="0,8,0,0">
+                                <StackPanel Margin="0,9,0,0">
+                                    <TextBlock Text="For Wireless debugging, use the separate pairing and connection addresses shown by Android. For legacy ADB, enter only the connection address." Style="{StaticResource HelpText}"/>
+                                    <Label Content="Connection address (IP:port)" Target="{Binding ElementName=ConnectEndpointBox}" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="ConnectEndpointBox" IsEditable="True" AutomationProperties.Name="ADB connection address"/>
+                                    <Expander Header="Pair with a code" Margin="0,8,0,0">
+                                        <StackPanel Margin="0,5,0,0">
+                                    <Label Content="Pairing address (IP:port)" Target="{Binding ElementName=PairEndpointBox}" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="PairEndpointBox" IsEditable="True" AutomationProperties.Name="Pairing address"/>
+                                    <Label Content="Pairing code" Target="{Binding ElementName=PairCodeBox}" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="PairCodeBox" MaxLength="6" Padding="8" HorizontalAlignment="Left" MinWidth="120"
+                                             Background="#10131B" Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="#354054"/>
+                                        </StackPanel>
+                                    </Expander>
+                                    <Button x:Name="PairButton" Content="Pair or connect" HorizontalAlignment="Left" Margin="0,10,0,0" Click="PairConnect_Click"/>
+                                    <ContentControl Style="{StaticResource StatusStrip}">
+                                        <TextBlock x:Name="PairStatus" Style="{StaticResource ActionFeedback}" AutomationProperties.LiveSetting="Polite"/>
+                                    </ContentControl>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </Border>
+                      </StackPanel>
+                      <StackPanel Style="{StaticResource TvDetails}">
+                        <Border Style="{StaticResource SelectedTvSection}">
+                          <DockPanel>
+                            <Button x:Name="SyncCompanionButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0"
+                                    Style="{StaticResource PrimaryButton}" Click="SyncCompanionSettings_Click" AutomationProperties.Name="Sync settings to TV">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" Foreground="White" FontSize="15" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Sync to TV"/>
+                                </StackPanel>
+                            </Button>
+                            <Border Width="46" Height="46" CornerRadius="11" Background="#263051" Margin="0,0,14,0">
+                                <Path Data="M 1,1 H27 V18 H1 Z M14,18 V22 M7,22 H21" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Stroke="#AEBFFF" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeEndLineCap="Round"/>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{Binding SelectedItem.DisplayName, ElementName=TvProfilesList}" FontSize="21" FontWeight="SemiBold"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding SelectedItem.AdbSerial, ElementName=TvProfilesList}" Style="{StaticResource HelpText}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                          </DockPanel>
+                        </Border>
+                        <Border>
+                          <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource SectionPanel}">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedIndex, ElementName=TvProfilesList}" Value="-1">
+                                  <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ActualWidth, ElementName=PageScroll, Converter={StaticResource WorkspaceFitsColumns}}" Value="False">
+                                  <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <Border Style="{StaticResource Surface}">
+                            <StackPanel Margin="0,24">
+                              <Viewbox Height="94" Margin="0,0,0,17">
+                                <Canvas Width="174" Height="98">
+                                    <Path Data="M0,94 H174 M56,86 H118 M71,76 L68,86 M103,76 L106,86" Stroke="#8599EB" StrokeThickness="2"/>
+                                    <Rectangle Canvas.Left="21" Canvas.Top="3" Width="132" Height="73" RadiusX="7" RadiusY="7" Fill="#222D52" Stroke="#ADBBFB" StrokeThickness="2"/>
+                                    <Path Data="M69,34 Q87,18 105,34 M75,41 Q87,30 99,41 M82,48 Q87,43 92,48 M87,55 V56"
+                                          Stroke="#CAD4FF" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    <Ellipse Width="32" Height="32" Canvas.Left="132" Canvas.Top="54" Fill="#5167D9" Stroke="#A7B7FD" StrokeThickness="1.5"/>
+                                    <Path Data="M141,70 H155 M148,63 V77" Stroke="White" StrokeThickness="2"/>
+                                </Canvas>
+                              </Viewbox>
+                              <TextBlock Text="Connect a TV" Style="{StaticResource SectionHeading}" TextAlignment="Center"/>
+                              <TextBlock Text="Use Quick setup for guided instructions or search manually with ADB." MaxWidth="310" TextAlignment="Center" Style="{StaticResource HelpText}"/>
+                            </StackPanel>
+                          </Border>
+                        </Border>
+                    <Border Style="{StaticResource SelectedTvSection}">
+                        <StackPanel>
+                            <TextBlock Text="Remote buttons" Style="{StaticResource SectionHeading}"/>
+                            <TextBlock Text="Use Sync to TV to apply button changes." Style="{StaticResource HelpText}" Margin="0,0,0,9"/>
+                            <ListBox x:Name="RemoteBindingsList" MaxHeight="130"
+                                     Background="{StaticResource SidebarBrush}" Foreground="{StaticResource PrimaryTextBrush}"
+                                     BorderBrush="{StaticResource DividerBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     AutomationProperties.Name="Saved remote buttons" SelectionChanged="RemoteBindingsList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Code, StringFormat='Android key {0}'}" DockPanel.Dock="Right"
+                                                       Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" FontSize="12"/>
+                                            <Border BorderThickness="1.5" BorderBrush="#AAB9FC" CornerRadius="5" Width="12" Height="20" Margin="2,0,12,0">
+                                                <Path Data="M4.5,3.8 A2,2 0 1 1 4.49,3.8 M3,11 H6 M3,14 H6" Stroke="#AAB9FC" StrokeThickness="1.2"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <WrapPanel Margin="0,9,0,0">
+                                <Button x:Name="CaptureKeyButton" Content="Add remote button…" Click="CaptureRemoteKey_Click"/>
+                                <Button x:Name="ReplaceRemoteBindingButton" Content="Replace…" Click="ReplaceSelectedRemoteBinding_Click" IsEnabled="False"
+                                        ToolTipService.ShowOnDisabled="True" ToolTip="Select a saved button to replace it."/>
+                                <Button x:Name="RemoveRemoteBindingButton" Content="Remove" Click="RemoveSelectedRemoteBinding_Click"
+                                        ToolTipService.ShowOnDisabled="True" IsEnabled="False"/>
+                            </WrapPanel>
+                            <ContentControl Style="{StaticResource StatusStrip}">
+                                <TextBlock x:Name="CapturedKeyStatus" Style="{StaticResource HelpText}" />
+                            </ContentControl>
+                            <Expander Header="Key codes and original app" Margin="0,4,0,0">
+                                <StackPanel Margin="0,6,0,0">
+                                    <Label Content="Android key codes (comma-separated)" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=AndroidKeyCodesBox}"/>
+                                    <TextBox x:Name="AndroidKeyCodesBox" TextChanged="RemoteBindingCodes_TextChanged" Text="193,194" Width="180" HorizontalAlignment="Left" Padding="8"
+                                             Background="#10131B" Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="#354054"/>
+                                    <ContentControl Style="{StaticResource StatusStrip}">
+                                        <TextBlock x:Name="OriginalKeyHandlerStatus" Text="No key app detected." Style="{StaticResource HelpText}" />
+                                    </ContentControl>
+                                    <WrapPanel Margin="0,7,0,0">
+                                        <Button x:Name="DisableOriginalHandlerButton" Content="Disable detected key app" Click="DisableDetectedKeyHandler_Click" IsEnabled="False"/>
+                                        <Button x:Name="RestoreOriginalHandlerButton" Content="Restore app" Click="RestoreDetectedKeyHandler_Click" IsEnabled="False"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SelectedTvSection}">
+                        <StackPanel>
+                            <TextBlock Text="TV companion" Style="{StaticResource SectionHeading}"/>
+                            <WrapPanel>
+                                <Button x:Name="InstallApkButton" Content="Install or update" Click="InstallCompanionApk_Click"/>
+                                <Button x:Name="AccessibilitySettingsButton" Content="Open TV accessibility" Click="OpenAccessibilitySettings_Click"/>
+                            </WrapPanel>
+                            <Label Content="Miracast receiver app" Target="{Binding ElementName=ReceiverAppsCombo}" Style="{StaticResource FieldLabel}" Margin="0,4,0,6"/>
+                            <DockPanel>
+                                <Button x:Name="LaunchAppButton" Content="Open receiver" DockPanel.Dock="Right" Margin="8,0,0,0" Click="LaunchReceiverApp_Click"/>
+                                <ComboBox x:Name="ReceiverAppsCombo" IsEditable="True" IsTextSearchEnabled="True" AutomationProperties.Name="Receiver app package"/>
+                            </DockPanel>
+                            <Button x:Name="LoadAppsButton" Content="Load TV apps" Margin="0,10,0,0" HorizontalAlignment="Left" Click="LoadReceiverApps_Click"/>
+                            <ContentControl Style="{StaticResource StatusStrip}">
+                                <TextBlock x:Name="AccessibilityStatus" Text="Accessibility has not been checked." Style="{StaticResource HelpText}" />
+                            </ContentControl>
+
+                        </StackPanel>
+                    </Border>
+                      </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource ConnectionPage}">
+                    <TextBlock Text="Projection" Style="{StaticResource PageHeading}"/>
+                    <TextBlock Text="Connect a wireless display and listen for your TV remote." Style="{StaticResource HelpText}" Margin="0,0,0,18"/>
+                    <Border Style="{StaticResource Surface}" Margin="0,0,0,20">
+                        <StackPanel>
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <Button x:Name="StartListenerButton" Style="{StaticResource PrimaryButton}" Content="Start listener" Click="StartListener_Click" Margin="0"/>
+                                    <Button x:Name="StopListenerButton" Content="Stop listener" Click="StopListener_Click" Margin="0" Visibility="Collapsed"/>
+                                </Grid>
+                                <Border Background="#283254" Width="42" Height="42" CornerRadius="10" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="&#xEBC6;" Style="{StaticResource Glyph}" Margin="0" FontSize="21" HorizontalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Windows listener" Style="{StaticResource SectionHeading}" Margin="0"/>
+                                    <Grid Margin="0,3,0,0">
+                                        <TextBlock x:Name="WindowsDeviceNameBox" TextTrimming="CharacterEllipsis" Foreground="{StaticResource SecondaryTextBrush}"
+                                                   AutomationProperties.Name="Selected Windows projection target" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                                        <TextBlock Text="No display selected" Foreground="{StaticResource SecondaryTextBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=WindowsDeviceNameBox}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </StackPanel>
+                            </DockPanel>
+                            <ContentControl Style="{StaticResource StatusStrip}" Margin="0,6,0,0">
+                                <TextBlock x:Name="ListenerStatus" Text="Stopped." Style="{StaticResource ActionFeedback}" AutomationProperties.LiveSetting="Polite"/>
+                            </ContentControl>
+                        </StackPanel>
+                    </Border>
+                    <DockPanel>
+                        <Button x:Name="DiscoverWindowsTargetsButton" DockPanel.Dock="Right" Content="Find displays" Margin="8,0,0,0" Click="DiscoverWindowsTargets_Click"/>
+                        <TextBlock Text="Wireless display" Style="{StaticResource SectionHeading}" Margin="0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ContentControl Style="{StaticResource StatusStrip}">
+                        <TextBlock x:Name="ProjectionDiscoveryStatus" Text="Open Miracast on the TV, then search for verified receivers." Style="{StaticResource HelpText}" AutomationProperties.LiveSetting="Polite"/>
+                    </ContentControl>
+                    <StackPanel x:Name="DisplayResultsPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                        <ListBox x:Name="DiscoveredDisplaysBox" ItemTemplate="{StaticResource DisplayChoice}" MaxHeight="125"
+                                 Background="#10131B" Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="#354054"
+                                 AutomationProperties.Name="Verified Miracast receivers" SelectionChanged="DiscoveredDisplays_SelectionChanged"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ProjectionSetupHint" Style="{StaticResource HelpText}" Margin="0,9,0,0"/>
+                    <WrapPanel Margin="0,8,0,9">
+                        <Button x:Name="UseDiscoveredDisplayButton" Content="Use for selected TV" Click="UseDiscoveredDisplay_Click"
+                                IsEnabled="False" Visibility="{Binding Visibility, ElementName=DisplayResultsPanel}"/>
+                        <Button x:Name="OpenDevicesButton" Content="Open Devices" Click="OpenDevices_Click"/>
+                        <Button x:Name="ProjectionDiagnosticsButton" Content="View discovery details" Style="{StaticResource QuietButton}"
+                                Foreground="{StaticResource AccentBrush}" Click="OpenDiagnostics_Click" Visibility="Collapsed"/>
+                    </WrapPanel>
+                    <Expander x:Name="NetworkDetails" Header="Advanced network" Margin="0,0,0,12">
+                        <StackPanel Margin="0,3,0,0">
+                            <Label Content="PC address reached by the TV" Target="{Binding ElementName=PcAddressCombo}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="PcAddressCombo" SelectionChanged="PcAddressChanged" DisplayMemberPath="DisplayName" AutomationProperties.Name="PC IPv4 adapter"/>
+                            <Label Content="Listener UDP port" Target="{Binding ElementName=PortBox}" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="PortBox" Text="8888" Width="100" HorizontalAlignment="Left" Padding="8"
+                                     Background="#10131B" Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="#354054" LostFocus="PortBox_LostFocus"/>
+                            <Button x:Name="RefreshNetworkButton" Content="Refresh addresses and check port" HorizontalAlignment="Left" Click="RefreshNetwork_Click" Margin="0,10,0,0"/>
+                            <ContentControl Style="{StaticResource StatusStrip}">
+                                <TextBlock x:Name="NetworkStatus" Text="Network has not been checked." Style="{StaticResource HelpText}" AutomationProperties.LiveSetting="Polite"/>
+                            </ContentControl>
+                        </StackPanel>
+                    </Expander>
+                    <Border Style="{StaticResource Surface}">
+                        <StackPanel>
+                            <CheckBox x:Name="FastReconnectCheck" Style="{StaticResource Preference}" Content="Try fast reconnect for this TV" IsEnabled="False"
+                                      Checked="FastReconnectChanged" Unchecked="FastReconnectChanged"
+                                      ToolTipService.ShowOnDisabled="True" ToolTip="Requires an IPv4 TV profile and a stopped listener."/>
+                            <TextBlock Text="Experimental. Releases the previous connection only when Windows verifies the same TV. Use on a trusted network."
+                                       Style="{StaticResource HelpText}" Margin="0,7,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DiagnosticsPage}">
+                    <TextBlock Text="Diagnostics" Style="{StaticResource PageHeading}"/>
+                    <TextBlock Text="Review the latest results. Select text in any log to copy it." Style="{StaticResource HelpText}" Margin="0,0,0,18"/>
+                    <Border Style="{StaticResource SectionPanel}">
+                        <StackPanel>
+                            <TextBlock Text="Latest activity" Style="{StaticResource SectionHeading}"/>
+                            <ContentControl Style="{StaticResource StatusStrip}">
+                                <TextBlock x:Name="SystemStatus" Text="No setup operations yet." Style="{StaticResource ActionFeedback}"/>
+                            </ContentControl>
+                            <TextBlock Text="TV discovery · ADB" Style="{StaticResource SectionHeading}" Margin="0,18,0,6"/>
+                            <TextBox x:Name="AdbDiagnosticOutput" Text="ADB discovery has not run yet." Style="{StaticResource DiagnosticOutput}"/>
+                            <TextBlock Text="Windows listener" Style="{StaticResource SectionHeading}" Margin="0,18,0,6"/>
+                            <TextBox x:Name="ListenerDiagnosticOutput" Text="No listener events yet." Style="{StaticResource DiagnosticOutput}"/>
+                            <TextBlock Text="Wireless display discovery" Style="{StaticResource SectionHeading}" Margin="0,18,0,6"/>
+                            <TextBox x:Name="ProjectionDiagnosticOutput" Text="Display discovery has not run yet." Style="{StaticResource DiagnosticOutput}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource SettingsPage}">
+                    <TextBlock Text="Settings" Style="{StaticResource PageHeading}"/>
+                    <TextBlock Text="Control when AutoConnect runs and how it notifies you." Style="{StaticResource HelpText}" Margin="0,0,0,18"/>
+                    <DockPanel>
+                        <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" Margin="0,0,10,8"/>
+                        <TextBlock Text="Startup" Style="{StaticResource SectionHeading}"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource Surface}">
+                        <StackPanel>
+                            <CheckBox x:Name="LoginCheck" Content="Open AutoConnect at Windows sign-in" Style="{StaticResource Preference}" Click="LoginCheck_Click"/>
+                            <Border Style="{StaticResource RowDivider}"/>
+                            <CheckBox x:Name="AutoStartListenersCheck" Content="Start saved listeners when AutoConnect opens" Style="{StaticResource Preference}" Checked="PreferenceChanged" Unchecked="PreferenceChanged"/>
+                        </StackPanel>
+                    </Border>
+                    <DockPanel Margin="0,20,0,0">
+                        <TextBlock Text="&#xE737;" Style="{StaticResource Glyph}" Margin="0,0,10,8"/>
+                        <TextBlock Text="Background activity" Style="{StaticResource SectionHeading}"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource Surface}">
+                        <StackPanel>
+                            <CheckBox x:Name="CloseToTrayCheck" Content="Keep running when I close the window" Style="{StaticResource Preference}" Checked="PreferenceChanged" Unchecked="PreferenceChanged"/>
+                            <Border Style="{StaticResource RowDivider}"/>
+                            <CheckBox x:Name="TrayCheck" Content="Show system tray icon" Style="{StaticResource Preference}" Checked="PreferenceChanged" Unchecked="PreferenceChanged"/>
+                            <TextBlock Text="Launch AutoConnect again to reopen the hidden window." Margin="0,4,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource HelpText}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=TrayCheck}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <DockPanel Margin="0,20,0,0">
+                        <TextBlock Text="&#xEA8F;" Style="{StaticResource Glyph}" Margin="0,0,10,8"/>
+                        <TextBlock Text="Notifications" Style="{StaticResource SectionHeading}"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource Surface}">
+                        <StackPanel>
+                            <CheckBox x:Name="NotificationCheck" Content="Show Windows notifications" Style="{StaticResource Preference}" Checked="PreferenceChanged" Unchecked="PreferenceChanged"/>
+                            <TextBlock Text="Get alerts for connection changes and listener errors." Style="{StaticResource HelpText}" Margin="0,3,40,0"/>
+                        </StackPanel>
+                    </Border>
+                    <ContentControl Style="{StaticResource StatusStrip}" Margin="0,8,0,0">
+                        <TextBlock x:Name="PreferencesStatus" Style="{StaticResource HelpText}" AutomationProperties.LiveSetting="Polite"/>
+                    </ContentControl>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Border Grid.Column="1" Grid.Row="1" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Padding="16,8">
+            <StackPanel>
+            <ProgressBar x:Name="Progress" Height="3" IsIndeterminate="False" Visibility="Collapsed" Margin="0,0,0,5"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <ContentControl Style="{StaticResource StatusStrip}">
+    <TextBlock x:Name="ActionFooter" Text="Ready." FontSize="12" LineHeight="17" LineStackingStrategy="BlockLineHeight"
+                            TextWrapping="Wrap" MaxHeight="51"
+                           TextTrimming="CharacterEllipsis" Margin="0,0,10,0" AutomationProperties.LiveSetting="Polite"/>
+</ContentControl>
+                <Button Grid.Column="1" Style="{StaticResource QuietButton}" Content="Diagnostics" Click="OpenDiagnostics_Click" Margin="0" Padding="8,3" VerticalAlignment="Center"/>
+            </Grid>
+            </StackPanel>
+        </Border>
+      </Grid>
+      <ui:QuickSetupView x:Name="Setup" Visibility="Collapsed"/>
+    </Grid>
+</Window>
