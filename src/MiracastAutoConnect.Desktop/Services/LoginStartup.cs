@@ -8,6 +8,25 @@ internal static class LoginStartup
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private static string Entry => "DenysSepta.MiracastAutoConnect" + DesktopProfile.Current.Suffix;
 
+    public static string? PreferredProfile()
+    {
+        if (Environment.ProcessPath is not { } exe) return null;
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+            if (key == null) return null;
+            var entries = key.GetValueNames()
+                .Where(n => n.Equals("DenysSepta.MiracastAutoConnect", StringComparison.OrdinalIgnoreCase) ||
+                    n.StartsWith("DenysSepta.MiracastAutoConnect.Profile.", StringComparison.OrdinalIgnoreCase))
+                .Select(n => KeyValuePair.Create(n, key.GetValue(n) as string ?? ""));
+            return DesktopProfile.MatchSignInProfile(exe, entries, DesktopProfile.HasSettings);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException)
+        {
+            return null;
+        }
+    }
+
     public static bool Enabled()
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);

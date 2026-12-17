@@ -57,7 +57,10 @@ public partial class App : WpfApplication
         base.OnStartup(e);
         var background = e.Args.LastOrDefault() == "--background";
         var skipDiscovery = e.Args.LastOrDefault() == "--skip-discovery";
-        if (!DesktopProfile.Select(skipDiscovery || background ? e.Args[..^1] : e.Args))
+        // Resolve before creating the mutex: an ordinary launch should restore
+        // the signed-in tray instance instead of starting a second listener.
+        if (!DesktopProfile.Select(skipDiscovery || background ? e.Args[..^1] : e.Args,
+            background ? null : LoginStartup.PreferredProfile))
         {
             System.Windows.MessageBox.Show("Use --profile followed by a name with letters, digits, hyphens or underscores.",
                 "Invalid profile", MessageBoxButton.OK, MessageBoxImage.Warning);

@@ -14,6 +14,28 @@ static void Check(string name, bool pass)
 }
 
 var original = DesktopProfile.Current;
+const string exe = @"C:\Program Files\Miracast\MiracastAutoConnect.exe";
+const string key = "DenysSepta.MiracastAutoConnect";
+static KeyValuePair<string,string> Login(string name, string path = exe) =>
+    new(key + ".Profile." + name, $"\"{path}\" --profile {name} --background");
+static string? Resolve(params KeyValuePair<string,string>[] registrations) =>
+    DesktopProfile.MatchSignInProfile(exe, registrations, n => n is "living" or "office");
+Check("double-click restores the unique sign-in profile before instance selection",
+    DesktopProfile.Select([], () => Resolve(Login("living"))) && DesktopProfile.Current.Name == "living" &&
+    DesktopProfile.Current.Suffix == ".Profile.living");
+Check("an explicit profile takes precedence over sign-in",
+    DesktopProfile.Select(["--profile","office"], () => throw new Exception()) && DesktopProfile.Current.Name == "office");
+Check("explicit default still opens the original settings",
+    DesktopProfile.Select(["--default"], () => throw new Exception()) && DesktopProfile.Current.Name == null);
+Check("other installations and deleted profiles do not override the original settings",
+    Resolve(Login("office", @"D:\Other\MiracastAutoConnect.exe"), Login("deleted")) == null);
+Check("multiple startup profiles never silently select a named profile",
+    Resolve(Login("living"), Login("office")) == null &&
+    Resolve(Login("living"), new(key, $"\"{exe}\" --background")) == null);
+Check("registry key and arguments must match exactly",
+    Resolve(new KeyValuePair<string,string>(Login("living").Key, Login("office").Value)) == null &&
+    Resolve(new KeyValuePair<string,string>(Login("living").Key, Login("living").Value + " extra")) == null &&
+    Resolve(Login("../bad")) == null);
 Check("named profiles isolate settings, activation and startup",
     DesktopProfile.Select(["--profile", "TV-1"]) && DesktopProfile.Current.Suffix == ".Profile.tv-1" &&
     DesktopProfile.Current.Arguments == " --profile tv-1" &&

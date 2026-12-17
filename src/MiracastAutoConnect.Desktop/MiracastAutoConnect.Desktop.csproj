@@ -9,7 +9,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>MiracastAutoConnect</AssemblyName>
     <RootNamespace>MiracastAutoConnect</RootNamespace>
-    <Version>1.2.1-local</Version>
+    <Version>1.2.2-local</Version>
     <DebugType>embedded</DebugType>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
