@@ -193,18 +193,37 @@ public partial class MainWindow : Window
         Pages.Margin = compact ? new Thickness(18, 12, 18, 8) : new Thickness(30, 26, 26, 14);
     }
 
-    private void Window_Loaded(object sender, RoutedEventArgs e)
+    internal void StartInBackground()
     {
         if (_startupListenersAttempted) return;
         _startupListenersAttempted = true;
+        StartSavedListenersIfEnabled(signIn: true);
+    }
+
+    private bool _workspaceLoaded;
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (_workspaceLoaded) return;
+        _workspaceLoaded = true;
         ReadLoginPreference();
         if (_settings.TvProfiles.Count == 0)
         {
             OpenQuickSetup();
             return;
         }
-        StartSavedListenersIfEnabled();
+        if (!_startupListenersAttempted)
+        {
+            _startupListenersAttempted = true;
+            StartSavedListenersIfEnabled();
+        }
         if (!SkipStartupDiscovery) CheckAdb_Click(sender, e);
+    }
+
+    internal void RefreshAfterTray()
+    {
+        if (_workspaceLoaded && !_setupBusy && Setup.Visibility != Visibility.Visible &&
+            !HasOtherAdbOperationInProgress() && _settings.TvProfiles.Count > 0)
+            CheckAdb_Click(this, new RoutedEventArgs());
     }
 
     private void PreferenceChanged(object sender, RoutedEventArgs e)
@@ -395,6 +414,14 @@ public partial class MainWindow : Window
             }
 
             var devices = await adb.GetDevicesAsync(adbPath);
+            var saved = _settings.TvProfiles.Select(p => p.AdbSerial)
+                .Where(serial => !devices.Any(d => d.State is "device" or "unauthorized" &&
+                    SameAdbHost(d.Serial, serial))).ToArray();
+            if (saved.Length != 0)
+            {
+                SetFeedback(AdbDiscoveryStatus, "Reconnecting to saved TVs…");
+                devices = await adb.RestoreSavedAsync(adbPath, saved, devices);
+            }
             var paired = devices.Where(d => d.State == "device").ToArray();
             var tvApps = new TvAppService(adb, new ProcessRunner());
             var detectedTvProfiles = new List<TvProfile>();
@@ -499,7 +526,9 @@ public partial class MainWindow : Window
                 unauthorized.Length, offline.Length, pairingEndpoints.Length, connectEndpoints.Length, nonTvCount,
                 identificationFailureCount, other.Length, mdnsDiscoveryWarning is not null);
             AdbDiagnosticOutput.Text = diagnostics.Complete(outcome.Headline, lines);
-            SetFeedback(AdbDiscoveryStatus, outcome.Message);
+            SetFeedback(AdbDiscoveryStatus, detectedTvProfiles.Count == 0 && _settings.TvProfiles.Count > 0
+                ? "No saved TV connected over ADB. Your profiles and buttons are still saved. " + outcome.Message
+                : outcome.Message);
             SystemStatus.Text = outcome.Headline;
             AdbDiagnosticsButton.Visibility = Visibility.Visible;
             if (pairingEndpoints.Length > 0 || connectEndpoints.Length > 0)
@@ -523,9 +552,9 @@ public partial class MainWindow : Window
     }
 
 
-    private async void StartSavedListenersIfEnabled()
+    private async void StartSavedListenersIfEnabled(bool signIn = false)
     {
-        if (!_settings.AutoStartListeners)
+        if (!signIn && !_settings.AutoStartListeners)
         {
             UpdateListenerControls();
             return;
@@ -559,7 +588,12 @@ public partial class MainWindow : Window
                     continue;
                 }
 
-                if (!await EnsureFirewallAccessAsync(profile.UdpPort, scriptPath, profile.Id))
+                if (signIn && !await _windowsListener.HasFirewallRuleAsync(profile.UdpPort))
+                {
+                    failures.Add($"{profile.DisplayName}: open Projection and start the listener to review firewall access.");
+                    continue;
+                }
+                if (!signIn && !await EnsureFirewallAccessAsync(profile.UdpPort, scriptPath, profile.Id))
                 {
                     failures.Add($"{profile.DisplayName}: Windows Firewall permission was not granted; listener was not started.");
                     continue;
@@ -914,6 +948,8 @@ public partial class MainWindow : Window
             PortBox.Text = profile.UdpPort.ToString();
             ReceiverAppsCombo.Text = profile.ReceiverPackage ?? "";
             AndroidKeyCodesBox.Text = profile.PendingRemoteSetup ? "" : profile.AndroidTriggerKeyCodes;
+            // Identical codes across TVs or restarts do not raise TextChanged.
+            RefreshRemoteBindings();
             CapturedKeyStatus.Text = profile.PendingRemoteSetup
                 ? "No button selected yet. Continue Quick setup or add a remote button here."
                 : string.IsNullOrWhiteSpace(profile.LearnedKeyName)

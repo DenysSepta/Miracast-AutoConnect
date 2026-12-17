@@ -16,7 +16,7 @@ internal static class LoginStartup
 
     public static void Set(bool enabled)
     {
-        if (enabled == Enabled()) return;
+        if (!enabled && !Enabled()) return;
         using var key = Registry.CurrentUser.CreateSubKey(RunKey, writable: true);
         if (!enabled)
         {
@@ -27,6 +27,6 @@ internal static class LoginStartup
         string path = Environment.ProcessPath ?? throw new InvalidOperationException("The application path is unavailable.");
         if (!Path.GetFileName(path).Equals("MiracastAutoConnect.exe", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Launch MiracastAutoConnect.exe to enable startup.");
-        key.SetValue(Entry, $"\"{path}\"{DesktopProfile.Current.Arguments}", RegistryValueKind.String);
+        key.SetValue(Entry, $"\"{path}\"{DesktopProfile.Current.Arguments} --background", RegistryValueKind.String);
     }
 }

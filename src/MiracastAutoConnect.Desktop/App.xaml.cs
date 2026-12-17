@@ -55,8 +55,9 @@ public partial class App : WpfApplication
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var background = e.Args.LastOrDefault() == "--background";
         var skipDiscovery = e.Args.LastOrDefault() == "--skip-discovery";
-        if (!DesktopProfile.Select(skipDiscovery ? e.Args[..^1] : e.Args))
+        if (!DesktopProfile.Select(skipDiscovery || background ? e.Args[..^1] : e.Args))
         {
             System.Windows.MessageBox.Show("Use --profile followed by a name with letters, digits, hyphens or underscores.",
                 "Invalid profile", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -82,7 +83,7 @@ public partial class App : WpfApplication
         {
             _instanceMutex.Dispose();
             _instanceMutex = null;
-            ActivateExistingInstance(activationName, userSid);
+            if (!background) ActivateExistingInstance(activationName, userSid);
             Shutdown();
             return;
         }
@@ -137,7 +138,14 @@ public partial class App : WpfApplication
             if (_mainWindow.Settings.EnableNotifications)
                 _tray?.ShowBalloon(title, message);
         };
-        _mainWindow.Show();
+        if (background && settingsService.LastLoadWarning == null &&
+            settings.TvProfiles.Any(p => !string.IsNullOrWhiteSpace(p.WindowsProjectionDeviceName)))
+        {
+            // No Show/Hide flash or ADB setup at sign-in. Keep the dispatcher,
+            // tray, notifications and listener callbacks alive without a window.
+            _mainWindow.StartInBackground();
+        }
+        else _mainWindow.Show();
 
         if (!string.IsNullOrWhiteSpace(settingsService.LastLoadWarning))
         {
@@ -320,7 +328,10 @@ public partial class App : WpfApplication
         if (_mainWindow.WindowState == WindowState.Minimized)
             _mainWindow.WindowState = _lastNonMinimizedState;
         if (!_mainWindow.IsVisible)
+        {
+            _mainWindow.RefreshAfterTray();
             _mainWindow.Show();
+        }
         _mainWindow.Activate();
     }
 

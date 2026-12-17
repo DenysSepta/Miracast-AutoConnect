@@ -61,6 +61,27 @@ public sealed class AdbService
         return await _runner.RunAsync(adbPath, ["connect", endpoint], TimeSpan.FromSeconds(20), ct);
     }
 
+    // Older Android TVs can disappear from "adb devices" on reboot and never
+    // advertise a connect service over mDNS. Only retry saved network endpoints.
+    internal async Task<IReadOnlyList<AdbDevice>> RestoreSavedAsync(string adbPath,
+        IEnumerable<string> serials, IReadOnlyList<AdbDevice> devices, CancellationToken ct = default)
+    {
+        var missing = serials.Where(IsValidEndpoint)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Where(s => !devices.Any(d => d.State != "offline" &&
+                d.Serial.Equals(s, StringComparison.OrdinalIgnoreCase))).ToArray();
+        if (missing.Length == 0) return devices;
+        using var limit = new SemaphoreSlim(3);
+        await Task.WhenAll(missing.Select(async endpoint =>
+        {
+            await limit.WaitAsync(ct);
+            try { await _runner.RunAsync(adbPath, ["connect", endpoint], TimeSpan.FromSeconds(5), ct); }
+            finally { limit.Release(); }
+        }));
+        // adb connect can exit successfully even when the connection failed.
+        return await GetDevicesAsync(adbPath, ct);
+    }
+
     private static bool IsValidEndpoint(string endpoint)
     {
         if (string.IsNullOrWhiteSpace(endpoint)) return false;

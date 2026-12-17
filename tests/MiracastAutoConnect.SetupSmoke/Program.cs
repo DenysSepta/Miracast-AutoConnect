@@ -23,6 +23,45 @@ public partial class MainWindow
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         string root = Path.Combine(Path.GetTempPath(), "MiracastSetupSmoke-" + Guid.NewGuid().ToString("N"));
         var service = new SettingsService(root);
+        var saved = new AppSettings { AutoStartListeners = false, TvProfiles = [new TvProfile
+        {
+            AdbSerial = ProcessRunner.Serial, AndroidTriggerKeyCodes = "193,194", UdpPort = 8890,
+            WindowsProjectionDeviceName = "Living room", EnableFastReconnect = true
+        }] };
+        service.Save(saved);
+        var restored = new MainWindow(service.Load(), service) { SkipStartupDiscovery = true };
+        Check(restored.RemoteBindingsList.Items.Cast<RemoteBindingRow>().Select(r => r.Code).SequenceEqual([193, 194]),
+            "both saved remote buttons are shown on cold launch without discovery");
+        Check(restored.FastReconnectCheck.IsChecked == true, "saved TV preferences are restored");
+        restored.Snapshot("saved-buttons");
+        restored.StartInBackground();
+        Check(!restored.IsVisible && restored._windowsListener.RunningCount == 1 && ProcessRunner.Calls.Count == 0,
+            "sign-in starts listeners without opening the window or contacting ADB");
+        restored.Window_Loaded(restored, new RoutedEventArgs());
+        Check(restored._windowsListener.RunningCount == 1 && !restored.AutoStartListenersCheck.IsChecked!.Value,
+            "showing the tray window keeps the listener and separate manual preference");
+        ProcessRunner.Devices = "";
+        ProcessRunner.RestoreOnConnect = true;
+        restored.RefreshAfterTray();
+        Check(ProcessRunner.Calls.Count(c => c == "connect " + ProcessRunner.Serial) == 1 &&
+            restored.AdbDiscoveryStatus.Text.Contains("Found 1 Android TV") && restored.RemoteBindingsList.Items.Count == 2,
+            "saved TV reconnects after reboot without mDNS and still shows both buttons");
+        restored.RefreshAfterTray();
+        Check(ProcessRunner.Calls.Count(c => c == "connect " + ProcessRunner.Serial) == 1,
+            "already connected devices are not reconnected");
+        ProcessRunner.Devices = ProcessRunner.Serial + " unauthorized";
+        restored.RefreshAfterTray();
+        Check(ProcessRunner.Calls.Count(c => c == "connect " + ProcessRunner.Serial) == 1,
+            "unauthorized devices require approval on TV");
+        ProcessRunner.Devices = ProcessRunner.Serial + " offline";
+        restored.RefreshAfterTray();
+        Check(ProcessRunner.Calls.Count(c => c == "connect " + ProcessRunner.Serial) == 2 &&
+            restored.Settings.TvProfiles.Count == 1 && service.Load().TvProfiles.Single().EnableFastReconnect,
+            "offline transport recovers without a duplicate or lost preferences");
+        ProcessRunner.RestoreOnConnect = false;
+        ProcessRunner.Calls.Clear();
+        restored.StopAllListeners();
+        foreach (var name in new[] { "settings.json", "settings.json.bak" }) File.Delete(Path.Combine(root, name));
         var view = new MainWindow(new AppSettings(), service);
         view.ExerciseWizard();
         var existing = new MainWindow(service.Load(), service);

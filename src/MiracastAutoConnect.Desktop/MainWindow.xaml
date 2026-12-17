@@ -408,7 +408,7 @@
                             <Expander Header="Key codes and original app" Margin="0,4,0,0">
                                 <StackPanel Margin="0,6,0,0">
                                     <Label Content="Android key codes (comma-separated)" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=AndroidKeyCodesBox}"/>
-                                    <TextBox x:Name="AndroidKeyCodesBox" TextChanged="RemoteBindingCodes_TextChanged" Text="193,194" Width="180" HorizontalAlignment="Left" Padding="8"
+                                    <TextBox x:Name="AndroidKeyCodesBox" TextChanged="RemoteBindingCodes_TextChanged" Width="180" HorizontalAlignment="Left" Padding="8"
                                              Background="#10131B" Foreground="{StaticResource PrimaryTextBrush}" BorderBrush="#354054"/>
                                     <ContentControl Style="{StaticResource StatusStrip}">
                                         <TextBlock x:Name="OriginalKeyHandlerStatus" Text="No key app detected." Style="{StaticResource HelpText}" />
@@ -554,9 +554,10 @@
                     </DockPanel>
                     <Border Style="{StaticResource Surface}">
                         <StackPanel>
-                            <CheckBox x:Name="LoginCheck" Content="Open AutoConnect at Windows sign-in" Style="{StaticResource Preference}" Click="LoginCheck_Click"/>
+                            <CheckBox x:Name="LoginCheck" Content="Start saved listeners in the tray at Windows sign-in" Style="{StaticResource Preference}" Click="LoginCheck_Click"/>
+                            <TextBlock Text="AutoConnect runs in the background for remote buttons and notifications." Style="{StaticResource HelpText}" Margin="0,3,40,0"/>
                             <Border Style="{StaticResource RowDivider}"/>
-                            <CheckBox x:Name="AutoStartListenersCheck" Content="Start saved listeners when AutoConnect opens" Style="{StaticResource Preference}" Checked="PreferenceChanged" Unchecked="PreferenceChanged"/>
+                            <CheckBox x:Name="AutoStartListenersCheck" Content="Also start saved listeners when I open the app manually" Style="{StaticResource Preference}" Checked="PreferenceChanged" Unchecked="PreferenceChanged"/>
                         </StackPanel>
                     </Border>
                     <DockPanel Margin="0,20,0,0">

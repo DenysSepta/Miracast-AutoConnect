@@ -24,6 +24,8 @@ The portable Windows ZIP includes the desktop executable, both PowerShell script
 5. Select the TV’s receiver app. Open its waiting screen, search for displays, and confirm the exact Windows display name. Choose the PC address reachable from the TV.
 6. Start the listener. If prompted, review the private-network firewall rule. Choose whether to launch at Windows sign-in, then press the mapped button and check the TV for your desktop.
 
+At Windows sign-in, AutoConnect can start saved listeners in the tray. The separate manual launch setting controls whether listeners start when you open the app yourself. Both options are in **Settings → Startup**. For background startup, approve any required firewall rules from **Projection** first.
+
 You can also open the configured companion from the TV launcher. ADB is used for setup and changes. You can turn debugging off between changes. Keep the Windows app running in the tray for button requests.
 
 ## What happens when you press the button
@@ -42,7 +44,7 @@ Each TV has a saved profile and a separate listener port. Windows handles one pr
 
 | Symptom | First check |
 | --- | --- |
-| TV missing in setup | Check the debugging prompt, pairing and connection ports, network isolation and the TV address. |
+| TV missing in setup | Choose **Find TVs** to retry saved ADB addresses after a reboot. If the address changed, check the TV’s current IP, debugging port and pairing prompt. |
 | No button captured | Check Accessibility, wait for Ready and try a spare key. Some system and OEM keys are reserved. |
 | Port busy | Check for a second listener or legacy task. Each saved TV needs its own UDP port. |
 | Trigger received, no picture | Keep the receiver open, confirm the exact display in Projection and check manual Win + K. |

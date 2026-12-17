@@ -194,7 +194,7 @@ public partial class MainWindow
                 break;
             case SetupStep.Startup:
                 Setup.Present(step, "Start with Windows",
-                    "Turn on both options to use your remote after signing in without opening AutoConnect yourself.", "Save preferences");
+                    "Start in the tray to use your remote after sign-in. You can open the window from the tray at any time.", "Save preferences");
                 Setup.Detail.Text = LoginCheck.IsEnabled ? "These preferences apply to all saved TVs." : "Windows sign-in settings are unavailable.";
                 Setup.Login.IsEnabled = LoginCheck.IsEnabled;
                 Setup.Login.IsChecked = LoginCheck.IsChecked;

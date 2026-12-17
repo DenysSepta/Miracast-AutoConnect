@@ -20,5 +20,6 @@
     <Compile Include="$(Desktop)/Presentation/QuickSetupView.xaml.cs;$(Desktop)/Presentation/StatusPresentation.cs"/>
     <Compile Include="$(Desktop)/Services/AdbService.cs;$(Desktop)/Services/AdbDiscoveryFeedback.cs;$(Desktop)/Services/TvAppService.cs;$(Desktop)/Services/Remote*.cs;$(Desktop)/Services/SettingsService.cs;$(Desktop)/Services/WirelessDisplayDiscovery.cs"/>
     <None Include="Fixture.txt" Link="companion/MiracastAutoConnect.apk" TargetPath="companion/MiracastAutoConnect.apk" CopyToOutputDirectory="Always"/>
+    <None Include="Fixture.txt" Link="scripts/windows/miracast_connect.ps1" TargetPath="scripts/windows/miracast_connect.ps1" CopyToOutputDirectory="Always"/>
   </ItemGroup>
 </Project>

@@ -228,9 +228,9 @@
                                  BorderBrush="{StaticResource DividerBrush}" MaxHeight="166"/>
                         <Border x:Name="Startup" Style="{StaticResource Surface}">
                             <StackPanel>
-                                <CheckBox x:Name="Login" Content="Open AutoConnect at Windows sign-in"/>
+                                <CheckBox x:Name="Login" Content="Start listeners in the tray at Windows sign-in"/>
                                 <Border Style="{StaticResource RowDivider}"/>
-                                <CheckBox x:Name="Listeners" Content="Listen for remotes when AutoConnect opens"/>
+                                <CheckBox x:Name="Listeners" Content="Start listeners when I open the app manually"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

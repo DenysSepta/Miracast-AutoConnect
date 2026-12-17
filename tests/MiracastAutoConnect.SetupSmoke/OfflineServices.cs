@@ -113,6 +113,7 @@ namespace MiracastAutoConnect.Services
         public const string Serial = "192.0.2.1:5555";
         public static bool Installed, Access, Ack, Offline, Mixed, InstallFailed;
         public static string Devices = Serial + " device model:Living_room";
+        public static bool RestoreOnConnect;
         public static readonly List<string> Calls = [];
         private static string _marker = "";
 
@@ -128,7 +129,11 @@ namespace MiracastAutoConnect.Services
             if (command == "devices -l") return Ok("List of devices attached\n" + Devices);
             if (command == "mdns services") return Ok();
             if (command.StartsWith("pair ")) return Ok("Successfully paired");
-            if (command.StartsWith("connect ")) return Ok("connected");
+            if (command.StartsWith("connect "))
+            {
+                if (RestoreOnConnect && command == "connect " + Serial) Devices = Serial + " device model:Living_room";
+                return Ok("connected");
+            }
             if (Offline) return Task.FromResult(new ProcessResult(1, "", "device offline", false));
             if (command.Contains("pm list features")) return Ok("feature:android.software.leanback");
             if (command.Contains("pm list packages --user"))
