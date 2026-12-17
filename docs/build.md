@@ -23,6 +23,7 @@ The offline checks exercise the WPF wizard with fake services, configuration ack
 1. Update both version strings, increment Android versionCode, review the release notes and verify the source on Windows. Keep the public certificate fingerprint in `android-companion/signing-cert.sha256`.
 2. Configure Actions secrets `ANDROID_RELEASE_KEYSTORE` (base64 PKCS12, alias `miracast`) and `ANDROID_RELEASE_PASSWORD`. Back up signing material securely outside the repository. Future Android updates need the same signing identity.
 3. Push a reviewed version tag such as `v1.2.0`. The [release workflow](../.github/workflows/release.yml) validates versions, runs tests, builds the APK, verifies its signer, bundles the desktop and publishes the assets. Signing secrets are used only by the signing step.
-4. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. The site source is `docs/` on main.
+4. If the tag exists but no workflow started, run **Build and publish** from main with that exact tag. Check for an existing release or draft first.
+5. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. The site source is `docs/` on main.
 
 Keep credentials, generated binaries, ADB keys and device logs out of commits. Never send release signing material to contributors.

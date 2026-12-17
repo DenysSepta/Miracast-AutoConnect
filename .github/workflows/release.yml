@@ -1,10 +1,18 @@
 name: Build and publish
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish
+        type: string
+        required: true
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 permissions:
   contents: read
-concurrency: release-${{ github.ref }}
+concurrency: release-${{ inputs.tag || github.ref_name }}
 jobs:
   release:
     if: github.repository == 'DenysSepta/Miracast-AutoConnect'
@@ -19,6 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 8.0.x
@@ -28,8 +37,8 @@ jobs:
           java-version: '17'
       - name: Validate release version
         run: |
-          $v = $env:GITHUB_REF_NAME.TrimStart('v')
-          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'Unexpected release tag' }
+          $v = $env:RELEASE_TAG.TrimStart('v')
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Unexpected release tag' }
           if (!(Select-String -Quiet -SimpleMatch "versionName = ""$v""" android-companion/app/build.gradle.kts)) { throw 'APK version mismatch' }
           if (!(Select-String -Quiet -SimpleMatch "<Version>$v</Version>" src/MiracastAutoConnect.Desktop/*.csproj)) { throw 'Windows version mismatch' }
       - name: Run offline tests
@@ -65,6 +74,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:GITHUB_REF_NAME --verify-tag --title "Miracast AutoConnect $env:GITHUB_REF_NAME" --notes-file docs/release.md --draft artifacts/release/MiracastAutoConnect-win-x64.zip artifacts/release/MiracastAutoConnect.apk artifacts/release/SHA256SUMS.txt
+          gh release create $env:RELEASE_TAG --verify-tag --title "Miracast AutoConnect $env:RELEASE_TAG" --notes-file docs/release.md --draft artifacts/release/MiracastAutoConnect-win-x64.zip artifacts/release/MiracastAutoConnect.apk artifacts/release/SHA256SUMS.txt
           if ($LASTEXITCODE) { throw 'Draft creation failed' }
-          gh release edit $env:GITHUB_REF_NAME --draft=false --latest
+          gh release edit $env:RELEASE_TAG --draft=false --latest
