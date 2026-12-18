@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="$(Desktop)/Services/ConnectionProgress.cs"/>
     <ApplicationDefinition Include="$(Desktop)/App.xaml" Link="App.xaml"/>
+    <Resource Include="$(Desktop)/Assets/AutoConnect.ico" Link="Assets/AutoConnect.ico"/>
     <Page Include="$(Desktop)/MainWindow.xaml" Link="MainWindow.xaml"/>
     <Page Include="$(Desktop)/Presentation/QuickSetupView.xaml" Link="Presentation/QuickSetupView.xaml"/>
     <Compile Include="$(Desktop)/MainWindow*.cs;$(Desktop)/Models/*.cs;$(Desktop)/GlobalUsings.cs"/>

@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:MiracastAutoConnect.Presentation"
-        Icon="{StaticResource AppSymbol}" Title="Miracast AutoConnect" Width="1140" Height="764" MinWidth="650" MinHeight="420"
+        Icon="/Assets/AutoConnect.ico" Title="Miracast AutoConnect" Width="1140" Height="764" MinWidth="650" MinHeight="420"
         Background="{StaticResource WindowBrush}" Foreground="{StaticResource PrimaryTextBrush}"
         FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen"
         UseLayoutRounding="True" SnapsToDevicePixels="True" Loaded="Window_Loaded">

@@ -30,6 +30,9 @@ public partial class MainWindow
         }] };
         service.Save(saved);
         var restored = new MainWindow(service.Load(), service) { SkipStartupDiscovery = true };
+        Check(restored.Icon is BitmapFrame { Decoder: IconBitmapDecoder icons } &&
+            new[] {16, 24, 32, 40, 48, 64, 256}.All(size => icons.Frames.Any(f =>
+                f.PixelWidth == size && f.PixelHeight == size)), "window loads the multi-size Windows icon");
         Check(restored.RemoteBindingsList.Items.Cast<RemoteBindingRow>().Select(r => r.Code).SequenceEqual([193, 194]),
             "both saved remote buttons are shown on cold launch without discovery");
         Check(restored.FastReconnectCheck.IsChecked == true, "saved TV preferences are restored");
