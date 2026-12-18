@@ -34,7 +34,7 @@ This checks both SHA-256 values, the archive contents and the embedded APK again
 2. Configure Actions secrets `ANDROID_RELEASE_KEYSTORE` (base64 PKCS12, alias `miracast`) and `ANDROID_RELEASE_PASSWORD`. Back up signing material securely outside the repository. Future Android updates need the same signing identity.
 3. Push a reviewed version tag such as `v1.3.0`. The [release workflow](../.github/workflows/release.yml) validates versions, runs tests, builds the APK, verifies its signer, bundles the desktop and creates GitHub provenance attestations for the ZIP, APK and EXE before publishing a pre-release. Signing secrets are used only by the signing step.
 4. If the tag exists but no workflow started, run **Build and publish** from main with that exact tag. Check for an existing release or draft first.
-5. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. Use versioned URLs for pre-releases. The site source is `docs/` on main.
+5. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. Run both clean setup and upgrade tests in the emulator. When promoting a tested build, keep the same files, update the release notes and confirm that the GitHub Latest tag matches the site. Use versioned URLs for pre-releases. The site source is `docs/` on main.
 
 Keep credentials, generated binaries, ADB keys and device logs out of commits. Never send release signing material to contributors.
 
@@ -53,4 +53,4 @@ python scripts/check-site.py $dir --update
 python scripts/check-site.py $dir
 ```
 
-The check compares site and README links, pre-release status, download sizes and SHA-256 hashes with GitHub. The update option writes decimal MB labels only after checking all downloads. After Pages deploys, save the live HTML and pass its path with `--page` to repeat the check.
+The check compares site and README links, pre-release status, download sizes and SHA-256 hashes with GitHub. The update option writes decimal MB labels only after checking all downloads. The two emulator reports beside the HTML must contain the release APK hash and a complete set of passing checks. After Pages deploys, save the live HTML and both JSON reports together and pass the HTML path with `--page` to repeat the check.

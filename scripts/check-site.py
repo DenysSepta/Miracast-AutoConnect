@@ -71,6 +71,15 @@ def main():
     check(sorted(re.findall(r"\b\d+(?:\.\d+)? MB\b", page)) == sorted(sizes),
           "Unexpected hard-coded size")
     check("/releases/latest" not in page + readme, "Use explicit release URLs")
+    for prefix in ("emulator", "emulator-upgrade"):
+        name = f"{prefix}-{tag}.json"
+        check(name in links.urls and f"docs/{name}" in readme, f"Missing test link for {name}")
+        report = json.loads((args.page.parent / name).read_text(encoding="utf-8"))
+        check(report["error"] is None and report["passed"] == len(report["checks"]) > 0,
+              f"Incomplete tests in {name}")
+        check("sha256:" + report["companion_sha256"] == assets[FILES["apk"]]["digest"],
+              f"Tests in {name} covered a different APK")
+        print(name, report["passed"], "checks with the public APK")
     if args.update:
         args.page.write_text(page, encoding="utf-8", newline="\n")
     print(f"Verified {tag} links, status, sizes and file hashes")

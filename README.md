@@ -4,7 +4,7 @@ Press a spare button on your TV remote to mirror your Windows desktop. The Andro
 
 **[Download v1.3.0 for Windows x64](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect-win-x64.zip)** · [TV APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect.apk) · [SHA256SUMS](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt) · [Release notes](https://github.com/DenysSepta/Miracast-AutoConnect/releases/tag/v1.3.0) · [Website](https://denyssepta.github.io/Miracast-AutoConnect/)
 
-**Pre-release.** The ZIP includes the APK and both Windows scripts. The Windows EXE is unsigned. [Verify downloads](#verify-downloads) before running it.
+The ZIP includes the APK and both Windows scripts. The Windows EXE is unsigned. [Verify downloads](#verify-downloads) before running it.
 
 **Upgrading from 1.2?** Update both apps and use **Sync to TV** once. Version 1.3 rejects the old unauthenticated UDP messages.
 
@@ -28,11 +28,16 @@ Press a spare button on your TV remote to mirror your Windows desktop. The Andro
 
 Use **Quick setup** again to add a TV. Give each TV a separate UDP port. Change buttons under **Devices → Sync to TV** without reinstalling. You can disable debugging between changes.
 
-## Upgrading
+## Upgrading from 1.2
 
-Exit from the tray and stop any earlier standalone listener. Extract the new ZIP, open **Devices → Install or update**, then **Sync to TV**. Review the startup entry if the folder changed. Windows profiles live in `%LOCALAPPDATA%\DenysSepta\MiracastAutoConnect`.
+1. Exit the old app from the tray. Stop any legacy scheduled listener.
+2. Extract **all** files from the ZIP. Keep the existing installation path if you use startup at sign-in. The EXE, scripts and companion APK need to come from the same release.
+3. Open **Devices**, select the saved TV, choose **Install or update**, then **Sync to TV**. The first sync pairs this TV with your PC. Your existing button assignments stay in the Windows profile.
+4. Check **Projection** and restart the listener. If you moved the app, check **Settings → Startup** and re-enable startup from the new folder.
 
-The public APK uses the same signing certificate as v1.2.0. If you used a development APK signed by a different key, record your settings first. Removing the old companion deletes its data and requires Accessibility approval again. Leave your TV’s Miracast receiver installed.
+**Named profiles.** If the new folder opens a different set of buttons, exit first. Launch `MiracastAutoConnect.exe --profile <name>` with your existing profile name. The automatic match uses the exact executable path registered at sign-in. Profiles live in `%LOCALAPPDATA%\DenysSepta\MiracastAutoConnect`. Use `--default` to open the default profile explicitly.
+
+**APK signatures.** The public v1.2.0 and v1.3.0 APKs share a signing certificate. A debug APK can have a different signer. If Android refuses an update, record your settings before removing the old companion. Uninstalling it clears its data and requires Accessibility approval again. Leave your TV’s Miracast receiver installed.
 
 ## Daily use
 
@@ -44,10 +49,14 @@ The public APK uses the same signing certificate as v1.2.0. If you used a develo
 
 | Environment | What was verified |
 | --- | --- |
-| Real hardware, earlier builds | Xiaomi TV A 65 (2025), Windows 11 Home build 26300, Realtek RTL8852BE. The remote triggered desktop mirroring. The Windows listener worked after reboot. In development testing, the TV service also recovered after a TV restart. [Original hardware report](https://github.com/DenysSepta/Miracast-AutoConnect/blob/716fe3c/README.md). |
-| Android TV emulator, API 36 x86_64 | The published v1.3.0 APK passed [54 clean setup checks](docs/emulator-v1.3.0.json). The headless wizard used real ADB to install the APK, checked Accessibility, captured a virtual F5, saved the configuration and opened a test receiver. The lab verified the HMAC and destination port on guest loopback. Windows projection, listener startup and sign-in were simulated. [Run the lab](tests/AndroidTvLab/README.md). |
+| Real hardware, earlier builds | Xiaomi TV A 65 (2025), Windows 11 Home build 26300, Realtek RTL8852BE. The remote triggered desktop mirroring. The Windows listener worked after reboot. The TV service recovered after a TV restart in development testing. [Original hardware report](https://github.com/DenysSepta/Miracast-AutoConnect/blob/716fe3c/README.md). |
+| Android TV API 36 emulator, [54 clean setup checks](docs/emulator-v1.3.0.json) | Quick Setup used real ADB to install the public v1.3.0 APK, verified Accessibility, captured a virtual F5, saved the settings and opened a test receiver. |
+| Android TV API 36 emulator, [83 upgrade checks](docs/emulator-upgrade-v1.3.0.json) | Installed v1.3.0 over v1.2.0, confirmed that the shortcut stayed inactive until sync, cold booted the TV, used the saved shortcut and changed buttons without reinstalling. The guest verified HMAC and the destination port. |
+| Windows offline checks | 303 checks passed. The Windows validator also accepted four distinct requests recorded on the emulator, rejected eight duplicates and rejected stale and wrong-key packets. |
 
-The report records the [release APK hash](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt). Two test names still say DEV because they came from the original lab. The emulator cannot establish physical remote compatibility, Wi-Fi Direct performance or video output. **The 1.3 release still needs a hardware retest.** [Share results](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) with your TV model, Windows build and adapter.
+Both emulator reports include the [published APK hash](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt). The wizard ran in memory. The lab simulated sign-in, listener startup and display selection. It did not stream video, operate a physical remote or exercise real Miracast reconnection. [Run these tests](tests/AndroidTvLab/README.md).
+
+**Version 1.3.0 still needs a hardware retest.** [Share results](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) with your TV model, Windows build and adapter.
 
 ## Verify downloads
 
