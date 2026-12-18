@@ -44,6 +44,8 @@ class RemoteButtonService : AccessibilityService() {
                 .apply()
         }
 
+        // A newly installed or upgraded companion has no authenticated destination yet.
+        if (!preferences.contains(NetworkConfig.PREF_TRIGGER_SECRET)) return super.onKeyEvent(event)
         val configured = preferences.getString(
             NetworkConfig.PREF_TRIGGER_KEYS, NetworkConfig.DEFAULT_TRIGGER_KEYS
         ) ?: NetworkConfig.DEFAULT_TRIGGER_KEYS

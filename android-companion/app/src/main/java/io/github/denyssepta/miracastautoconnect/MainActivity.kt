@@ -8,8 +8,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val manager = MiracastDirectManager(this)
-        manager.startDirectMiracastSession()
-        Toast.makeText(this, "Miracast connection requested", Toast.LENGTH_SHORT).show()
+        val message = if (manager.startDirectMiracastSession()) "Miracast connection requested"
+            else "On your PC, open AutoConnect 1.3 or later and choose Sync to TV."
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
         finish()
     }
 }

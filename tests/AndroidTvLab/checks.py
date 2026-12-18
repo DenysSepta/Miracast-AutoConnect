@@ -1,5 +1,5 @@
 """Headless end-to-end checks for the dedicated TV lab, never a hardware test."""
-from collections import Counter
+import hmac
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -47,8 +47,8 @@ def capture(enabled):
 
 
 def configure(keys, port=48761):
-    return shell(ACTION + f"CONFIGURE --es receiver_package {TARGET} --es pc_ip 127.0.0.1 "
-                 f"--ei udp_port {port} --es trigger_key_codes {keys}").endswith("result=41")
+    return shell(ACTION + f"CONFIGURE_V2 --es receiver_package {TARGET} --es pc_ip 127.0.0.1 "
+                 f"--ei udp_port {port} --es trigger_key_codes {keys} --es trigger_secret {bytes(range(32)).hex()}").endswith("result=43")
 
 
 def focus():
@@ -107,13 +107,15 @@ def observe(filename="packets.txt"):
 
 def burst(lines, label, offset=0):
     for _ in range(40):
-        if len(lines) >= offset + 12 and TARGET in focus():
+        if len(lines) >= offset + 3 and TARGET in focus():
             break
         time.sleep(.1)
     time.sleep(.4)
-    parsed = [re.fullmatch(r"(7250|48761) (CONNECT_MIRACAST|MS-MICE_CONNECT_REQ):[0-9.]+:7250", x) for x in lines[offset:]]
-    expected = Counter({(port, msg): 3 for port in ("7250", "48761") for msg in ("CONNECT_MIRACAST", "MS-MICE_CONNECT_REQ")})
-    check(all(parsed) and Counter(m.groups() for m in parsed) == expected, label + " / one burst on guest loopback")
+    packets = lines[offset:]
+    check(len(packets) == 3 and len(set(packets)) == 1, label + " / one burst on guest loopback")
+    match = re.fullmatch(r"48761 (MAC1\|[0-9]{10}\|[0-9a-f]{32})\|([0-9a-f]{64})", packets[0])
+    check(match and hmac.digest(bytes(range(32)), match[1].encode(), "sha256").hex() == match[2],
+          label + " / authenticated trigger on configured port only")
     check(TARGET + "/" in focus(), label + " / test receiver is in the foreground")
 
 
@@ -191,7 +193,7 @@ def exercise():
         return
     check("Success" in adb("install", "-r", str(FIXTURE), timeout=80), "Install receiver fixture")
     check("Success" in adb("install", "-r", str(APK), timeout=80), "In-place DEV APK installation")
-    check(configure("135"), "Configuration ACK 41, guest-only address")
+    check(configure("135"), "Configuration ACK 43, guest-only address")
     capture(False)
     for _ in range(45):
         if "Miracast AutoConnect" in shell("dumpsys accessibility | grep 'Bound services:'"):
@@ -221,12 +223,12 @@ def exercise():
         check(configure("135"), "Rebind to F5 without installing an APK")
         check(not configure("22", 65536), "Invalid UDP port rejected by Android")
         press(RIGHT)
-        check(len(packets) == 12 and TARGET not in focus(), "Old key is unbound")
+        check(len(packets) == 3 and TARGET not in focus(), "Old key is unbound")
         press(F5)
-        burst(packets, "New binding after rejected configuration", offset=12)
+        burst(packets, "New binding after rejected configuration", offset=3)
         check(stamp and stamp == shell("dumpsys package " + PKG + " | grep lastUpdateTime"),
               "APK installation timestamp unchanged across binding edits")
-        check(len(packets) == 24, "Two accepted triggers, no extra packets")
+        check(len(packets) == 6, "Two accepted triggers, no extra packets")
     home()
     log = adb("logcat", "-d", "-v", "brief", "-s", "MiracastAutoConnect:I", "LabReceiver:I")
     require("TVLAB_BEGIN_" in log, "Missing run marker")

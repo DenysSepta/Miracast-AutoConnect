@@ -51,9 +51,11 @@ class CompanionConfigReceiver : BroadcastReceiver() {
         }
         if (intent.action != NetworkConfig.CONFIG_ACTION) return
 
+        val secret = intent.getStringExtra(NetworkConfig.PREF_TRIGGER_SECRET) ?: return
+        if (!Trigger.keyPattern.matches(secret)) return
         val editor = context.getSharedPreferences(
             NetworkConfig.PREFS_NAME, Context.MODE_PRIVATE
-        ).edit()
+        ).edit().putString(NetworkConfig.PREF_TRIGGER_SECRET, secret)
 
         if (intent.hasExtra(NetworkConfig.PREF_RECEIVER_PACKAGE)) {
             val packageName = intent.getStringExtra(NetworkConfig.PREF_RECEIVER_PACKAGE)?.trim().orEmpty()
@@ -114,7 +116,7 @@ class CompanionConfigReceiver : BroadcastReceiver() {
 
     companion object {
         // ADB's default ordered-broadcast result is 0, even with no recipient.
-        private const val CONFIG_ACK = 41
+        private const val CONFIG_ACK = 43
         private const val CAPTURE_ACK = 42
         private const val TAG = "MiracastAutoConnect"
         private val PACKAGE_PATTERN = Regex("^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$")

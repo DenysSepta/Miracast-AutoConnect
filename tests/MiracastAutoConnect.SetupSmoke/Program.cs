@@ -23,6 +23,10 @@ public partial class MainWindow
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         string root = Path.Combine(Path.GetTempPath(), "MiracastSetupSmoke-" + Guid.NewGuid().ToString("N"));
         var service = new SettingsService(root);
+        var pairingId = Guid.NewGuid();
+        var key = TriggerKey.Load(root, pairingId);
+        Check(key.Length == 64 && key == TriggerKey.Load(root, pairingId), "DPAPI pairing key survives reload");
+        Check(key != TriggerKey.Load(root, Guid.NewGuid()), "different TVs have different keys");
         var saved = new AppSettings { AutoStartListeners = false, TvProfiles = [new TvProfile
         {
             AdbSerial = ProcessRunner.Serial, AndroidTriggerKeyCodes = "193,194", UdpPort = 8890,
@@ -97,6 +101,7 @@ public partial class MainWindow
             { UdpPort: 8890, AndroidTriggerKeyCodes: "193", WindowsProjectionDeviceName: "Living room" },
             "first TV settings intact after adding another TV");
         foreach (var name in new[] { "settings.json", "settings.json.bak" }) File.Delete(Path.Combine(root, name));
+        foreach (var file in Directory.EnumerateFiles(root, "pairing-*.bin")) File.Delete(file);
         Directory.Delete(root);
     }
 

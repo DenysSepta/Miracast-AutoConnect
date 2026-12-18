@@ -599,8 +599,6 @@ public partial class MainWindow : Window
                     continue;
                 }
 
-                // The Android companion may use unicast, but legacy companion
-                // versions still broadcast. Keep the listener on all interfaces.
                 _windowsListener.Start(
                     profile.Id, scriptPath, profile.UdpPort, profile.WindowsProjectionDeviceName, "0.0.0.0", profile.AdbSerial, profile.EnableFastReconnect);
                 started++;
@@ -1133,7 +1131,6 @@ public partial class MainWindow : Window
             }
 
             // The selected IPv4 is sent to the companion as its unicast target.
-            // Binding to all interfaces also preserves legacy UDP broadcast support.
             var startMessage = _windowsListener.Start(profile.Id, scriptPath, port, deviceName, "0.0.0.0", profile.AdbSerial, profile.EnableFastReconnect);
             UpdateListenerControls();
             if (string.Equals(GetSelectedTvProfile()?.Id, profile.Id, StringComparison.OrdinalIgnoreCase))
@@ -1688,7 +1685,7 @@ public partial class MainWindow : Window
             var result = await tvApps.ConfigureCompanionAsync(
                 adbPath, profile.AdbSerial,
                 string.IsNullOrWhiteSpace(packageName) ? null : packageName,
-                pcAddress, port, keyCodes,
+                pcAddress, port, keyCodes, TriggerKey.Load(_settingsService.DirectoryPath, Guid.Parse(profile.Id)),
                 preserveExistingReceiver: string.IsNullOrWhiteSpace(packageName));
             if (!result.Success)
                 throw new InvalidOperationException($"{result.StandardError} {result.StandardOutput}".Trim());
@@ -2310,7 +2307,7 @@ public partial class MainWindow : Window
             var runner = new ProcessRunner();
             var tvApps = new TvAppService(new AdbService(runner), runner);
             var configured = await tvApps.ConfigureCompanionAsync(
-                adbPath, profile.AdbSerial, packageName, pcAddress, port, keyCodes,
+                adbPath, profile.AdbSerial, packageName, pcAddress, port, keyCodes, TriggerKey.Load(_settingsService.DirectoryPath, Guid.Parse(profile.Id)),
                 preserveExistingReceiver: string.IsNullOrWhiteSpace(packageName));
             if (!configured.Success)
                 return $"The APK is installed, but automatic configuration failed: {configured.StandardError} {configured.StandardOutput}".Trim();

@@ -18,12 +18,14 @@ public sealed class ProcessRunner
         CancellationToken cancellationToken = default,
         IReadOnlyDictionary<string, string?>? environment = null,
         Action<string>? onOutputLine = null,
-        string? workingDirectory = null)
+        string? workingDirectory = null,
+        string? standardInput = null)
     {
         var startInfo = new ProcessStartInfo
         {
             FileName = executable,
             UseShellExecute = false,
+            RedirectStandardInput = standardInput is not null,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true,
@@ -56,6 +58,11 @@ public sealed class ProcessRunner
 
         try
         {
+            if (standardInput is not null)
+            {
+                await process.StandardInput.WriteAsync(standardInput.AsMemory(), timeoutCts.Token);
+                process.StandardInput.Close();
+            }
             await process.WaitForExitAsync(timeoutCts.Token);
             return new ProcessResult(process.ExitCode, await stdoutTask, await stderrTask, false);
         }

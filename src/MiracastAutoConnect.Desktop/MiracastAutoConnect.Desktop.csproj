@@ -10,7 +10,7 @@
     <ApplicationIcon>Assets/AutoConnect.ico</ApplicationIcon>
     <AssemblyName>MiracastAutoConnect</AssemblyName>
     <RootNamespace>MiracastAutoConnect</RootNamespace>
-    <Version>1.2.3-local</Version>
+    <Version>1.3.0</Version>
     <DebugType>embedded</DebugType>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>

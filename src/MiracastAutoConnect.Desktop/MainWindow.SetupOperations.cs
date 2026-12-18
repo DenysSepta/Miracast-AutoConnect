@@ -251,7 +251,7 @@ public partial class MainWindow
             return;
         }
         Setup.Status.Text = "Sending settings to your TV…";
-        var result = await SetupTvApps().ConfigureCompanionAsync(_setupAdb, profile.AdbSerial, receiver, address, port, _setupKeys!);
+        var result = await SetupTvApps().ConfigureCompanionAsync(_setupAdb, profile.AdbSerial, receiver, address, port, _setupKeys!, TriggerKey.Load(_settingsService.DirectoryPath, Guid.Parse(profile.Id)));
         if (!result.Success) throw new InvalidOperationException(result.StandardError);
         var previous = (profile.ReceiverPackage, profile.UdpPort, profile.AndroidTriggerKeyCodes, profile.PreferredPcAddress, profile.PendingRemoteSetup);
         profile.ReceiverPackage = receiver;

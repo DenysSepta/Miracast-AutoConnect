@@ -38,7 +38,7 @@
             android:permission="android.permission.DUMP"
             android:exported="true">
             <intent-filter>
-                <action android:name="io.github.denyssepta.miracastautoconnect.CONFIGURE" />
+                <action android:name="io.github.denyssepta.miracastautoconnect.CONFIGURE_V2" />
                 <action android:name="io.github.denyssepta.miracastautoconnect.CAPTURE_KEY" />
             </intent-filter>
         </receiver>

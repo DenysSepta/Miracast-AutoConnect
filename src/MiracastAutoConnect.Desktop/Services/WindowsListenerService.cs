@@ -218,6 +218,7 @@ public sealed class WindowsListenerService : IDisposable
                 CreateNoWindow = true,
                 WorkingDirectory = Path.GetDirectoryName(scriptPath) ?? AppContext.BaseDirectory
             };
+            start.Environment["MAC_TRIGGER_KEY"] = TriggerKey.For(profileId);
             foreach (var arg in new[]
             {
                 "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",

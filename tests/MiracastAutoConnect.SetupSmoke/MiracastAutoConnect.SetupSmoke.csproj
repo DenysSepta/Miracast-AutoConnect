@@ -12,7 +12,7 @@
   <!-- Compile the real views against offline services. Never include the desktop
        startup, process launcher, registry access or Windows listener. -->
   <ItemGroup>
-    <Compile Include="$(Desktop)/Services/ConnectionProgress.cs"/>
+    <Compile Include="$(Desktop)/Services/ConnectionProgress.cs;$(Desktop)/Services/TriggerKey.cs"/>
     <ApplicationDefinition Include="$(Desktop)/App.xaml" Link="App.xaml"/>
     <Resource Include="$(Desktop)/Assets/AutoConnect.ico" Link="Assets/AutoConnect.ico"/>
     <Page Include="$(Desktop)/MainWindow.xaml" Link="MainWindow.xaml"/>

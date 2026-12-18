@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.NetworkInterface
 
 class MiracastDirectManager(private val context: Context) {
     companion object {
@@ -23,29 +22,27 @@ class MiracastDirectManager(private val context: Context) {
         @Volatile
         private var lastSessionTimestamp = 0L
 
-        fun buildMsMiceMessage(ipAddress: String, port: Int = NetworkConfig.MS_MICE_COMPATIBILITY_PORT) =
-            "MS-MICE_CONNECT_REQ:$ipAddress:$port"
-
-        fun buildLegacyMessage(ipAddress: String, port: Int = NetworkConfig.MS_MICE_COMPATIBILITY_PORT) =
-            "CONNECT_MIRACAST:$ipAddress:$port"
-
-        fun isVirtualOrP2pInterface(name: String): Boolean {
-            val lowerName = name.lowercase()
-            return listOf("p2p", "tun", "tap", "docker", "dummy", "vbox", "virbr", "rmnet")
-                .any(lowerName::contains)
-        }
     }
 
     @Synchronized
-    fun startDirectMiracastSession() {
+    fun startDirectMiracastSession(): Boolean {
         val now = System.currentTimeMillis()
         if (now - lastSessionTimestamp < DEBOUNCE_MS) {
             Log.d(TAG, "Ignoring duplicate trigger (debounce active)")
-            return
+            return true
+        }
+        val prefs = context.getSharedPreferences(NetworkConfig.PREFS_NAME, Context.MODE_PRIVATE)
+        val key = prefs.getString(NetworkConfig.PREF_TRIGGER_SECRET, null).orEmpty()
+        val pc = prefs.getString(NetworkConfig.PREF_PC_IP, null).orEmpty()
+        val port = prefs.getInt(NetworkConfig.PREF_UDP_PORT, 0)
+        if (!Trigger.keyPattern.matches(key) || pc.isBlank() || port !in 1..65535) {
+            Log.w(TAG, "Use Sync to TV in AutoConnect 1.3 or later before connecting")
+            return false
         }
         lastSessionTimestamp = now
         Log.i(TAG, "Receiver launch attempt result: ${openSystemMiracastReceiver()}")
-        sendOOBTriggerToPC()
+        sendOOBTriggerToPC(pc, port, key)
+        return true
     }
 
     fun openSystemMiracastReceiver(): Boolean {
@@ -120,106 +117,22 @@ class MiracastDirectManager(private val context: Context) {
             ?: packageManager.getLeanbackLaunchIntentForPackage(packageName)
     }
 
-    fun sendOOBTriggerToPC() {
+    private fun sendOOBTriggerToPC(pc: String, port: Int, key: String) {
         CoroutineScope(Dispatchers.IO).launch {
-            val preferences = context.getSharedPreferences(NetworkConfig.PREFS_NAME, Context.MODE_PRIVATE)
-            val configuredPcIp = preferences.getString(NetworkConfig.PREF_PC_IP, null)?.trim().orEmpty()
-            val configuredPort = preferences.getInt(NetworkConfig.PREF_UDP_PORT, NetworkConfig.UDP_TRIGGER_PORT)
-                .coerceIn(1, 65535)
-            val localIp = getLocalIpAddress()
-            val messages = listOf(buildMsMiceMessage(localIp), buildLegacyMessage(localIp))
-            val configuredTarget = if (configuredPcIp.isNotEmpty()) {
-                try { InetAddress.getByName(configuredPcIp) } catch (e: Exception) {
-                    Log.w(TAG, "Configured PC address is invalid; falling back to broadcast", e)
-                    null
-                }
-            } else null
-
-            val targets = linkedSetOf<InetAddress>()
-            if (configuredTarget != null) {
-                targets.add(configuredTarget)
-            } else {
-                try {
-                    targets.add(InetAddress.getByName("255.255.255.255"))
-                } catch (e: Exception) {
-                    Log.w(TAG, "Could not resolve limited broadcast address", e)
-                }
-                getSubnetBroadcastAddress()?.let(targets::add)
-            }
-
-            if (targets.isEmpty()) {
-                Log.e(TAG, "No UDP targets available")
-                return@launch
-            }
-
             try {
+                val data = Trigger.packet(key)
+                val packet = DatagramPacket(data, data.size, InetAddress.getByName(pc), port)
                 DatagramSocket().use { socket ->
-                    socket.broadcast = configuredTarget == null
-                    repeat(BURST_COUNT) { index ->
-                        for (target in targets) {
-                            for (message in messages) {
-                                val data = message.toByteArray(Charsets.US_ASCII)
-                                val ports = if (configuredTarget != null) {
-                                    setOf(configuredPort, NetworkConfig.MS_MICE_COMPATIBILITY_PORT)
-                                } else {
-                                    setOf(NetworkConfig.UDP_TRIGGER_PORT, NetworkConfig.MS_MICE_COMPATIBILITY_PORT)
-                                }
-                                for (port in ports) {
-                                    socket.send(DatagramPacket(data, data.size, target, port))
-                                }
-                            }
-                        }
-                        if (index < BURST_COUNT - 1) delay(BURST_DELAY_MS)
+                    socket.broadcast = false
+                    repeat(BURST_COUNT) {
+                        socket.send(packet)
+                        if (it + 1 < BURST_COUNT) delay(BURST_DELAY_MS)
                     }
                 }
-                Log.i(TAG, "UDP trigger burst sent; target=${configuredPcIp.ifBlank { "broadcast" }}; port=$configuredPort; local IPv4=$localIp")
+                Log.i(TAG, "UDP trigger burst sent; target=$pc; port=$port")
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to send UDP trigger", e)
             }
         }
-    }
-
-    fun getLocalIpAddress(): String {
-        try {
-            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return "0.0.0.0"
-            var bestCandidate = "0.0.0.0"
-            while (interfaces.hasMoreElements()) {
-                val networkInterface = interfaces.nextElement()
-                if (!networkInterface.isUp || networkInterface.isLoopback) continue
-                if (isVirtualOrP2pInterface(networkInterface.name)) continue
-
-                val addresses = networkInterface.inetAddresses
-                while (addresses.hasMoreElements()) {
-                    val address = addresses.nextElement()
-                    val host = address.hostAddress ?: continue
-                    if (address.isLoopbackAddress || host.contains(':')) continue
-                    val name = networkInterface.name.lowercase()
-                    if (name.startsWith("wlan") || name.startsWith("eth")) return host
-                    bestCandidate = host
-                }
-            }
-            return bestCandidate
-        } catch (e: Exception) {
-            Log.e(TAG, "Could not determine LAN IPv4 address", e)
-        }
-        return "0.0.0.0"
-    }
-
-    fun getSubnetBroadcastAddress(): InetAddress? {
-        try {
-            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return null
-            while (interfaces.hasMoreElements()) {
-                val networkInterface = interfaces.nextElement()
-                if (!networkInterface.isUp || networkInterface.isLoopback) continue
-                if (isVirtualOrP2pInterface(networkInterface.name)) continue
-                for (address in networkInterface.interfaceAddresses) {
-                    val broadcast = address.broadcast
-                    if (broadcast != null && !broadcast.isLoopbackAddress) return broadcast
-                }
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not determine subnet broadcast address", e)
-        }
-        return null
     }
 }

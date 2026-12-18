@@ -12,7 +12,7 @@ public sealed record AccessibilityState(bool Enabled, string EnabledServicesRaw)
 public sealed class TvAppService
 {
     private const string CompanionReceiver = "io.github.denyssepta.miracastautoconnect/.CompanionConfigReceiver";
-    private const int ConfigAck = 41;
+    private const int ConfigAck = 43;
     private const int CaptureAck = 42;
 
     private readonly AdbService _adb;
@@ -322,7 +322,7 @@ public sealed class TvAppService
 
     public async Task<ProcessResult> ConfigureCompanionAsync(
         string adbPath, string serial, string? receiverPackage, string pcIpv4, int udpPort,
-        string androidKeyCodes, CancellationToken ct = default, bool preserveExistingReceiver = false)
+        string androidKeyCodes, string triggerKey, CancellationToken ct = default, bool preserveExistingReceiver = false)
     {
         if (!string.IsNullOrWhiteSpace(receiverPackage) &&
             !Regex.IsMatch(receiverPackage, @"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$"))
@@ -336,26 +336,22 @@ public sealed class TvAppService
             androidKeyCodes.Split(',').Any(value => !int.TryParse(value, out var code) || code is < 0 or > 65535))
             throw new ArgumentException("Use comma-separated Android KeyEvent key codes (0–65535). Linux getevent values are not interchangeable.", nameof(androidKeyCodes));
 
-        var arguments = new List<string>
-        {
-            "-s", serial, "shell", "am", "broadcast",
-            "--include-stopped-packages",
-            "-n", CompanionReceiver,
-            "-a", "io.github.denyssepta.miracastautoconnect.CONFIGURE"
-        };
-        if (!preserveExistingReceiver || !string.IsNullOrWhiteSpace(receiverPackage))
-        {
-            arguments.Add("--es");
-            arguments.Add("receiver_package");
-            arguments.Add(receiverPackage ?? "");
-        }
-        arguments.AddRange([
-            "--es", "pc_ip", address.ToString(),
-            "--ei", "udp_port", udpPort.ToString(),
-            "--es", "trigger_key_codes", androidKeyCodes
-        ]);
+        if (!Regex.IsMatch(triggerKey, @"\A[0-9a-f]{64}\z"))
+            throw new ArgumentException("Invalid pairing key.", nameof(triggerKey));
 
-        var result = await _runner.RunAsync(adbPath, arguments, TimeSpan.FromSeconds(20), ct);
+        // Keep the secret out of the Windows command line. Quote all variable shell
+        // arguments, including an empty receiver (clear a previous selection).
+        static string Quote(string value) => "'" + value.Replace("'", "'\\''") + "'";
+        var command = $"am broadcast --include-stopped-packages -n {CompanionReceiver} " +
+                      "-a io.github.denyssepta.miracastautoconnect.CONFIGURE_V2";
+        if (!preserveExistingReceiver || !string.IsNullOrWhiteSpace(receiverPackage))
+            command += " --es receiver_package " + Quote(receiverPackage ?? "");
+        command += $" --es pc_ip {address} --ei udp_port {udpPort} --es trigger_key_codes {Quote(androidKeyCodes)}" +
+                   $" --es trigger_secret {triggerKey}\n";
+        var result = await _runner.RunAsync(adbPath, ["-s", serial, "shell", "-T"],
+            TimeSpan.FromSeconds(20), ct, standardInput: command);
+        result = result with { StandardOutput = result.StandardOutput.Replace(triggerKey, "[redacted]"),
+                               StandardError = result.StandardError.Replace(triggerKey, "[redacted]") };
         return RequireCompanionAck(result, ConfigAck);
     }
 
@@ -374,7 +370,7 @@ public sealed class TvAppService
             string.Equals(completionLines[0], FormattableString.Invariant($"Broadcast completed: result={expected}"), StringComparison.Ordinal))
             return result;
 
-        var detail = "The TV companion did not confirm the command. If AutoConnect 1.2 or newer is already installed, open it once from the TV’s app list, return to the TV home screen, and retry. Older builds may need an update signed with the same key.";
+        var detail = "The TV companion did not confirm the command. Update both apps to 1.3 or later and use Sync to TV. If already updated, open it once from the TV’s app list, return to the TV home screen, and retry. Older builds may need an update signed with the same key.";
         return result with { ExitCode = 4, StandardError = string.IsNullOrWhiteSpace(result.StandardError)
             ? detail : result.StandardError.TrimEnd() + Environment.NewLine + detail };
     }

@@ -148,7 +148,7 @@ public partial class MainWindow
                 break;
             case SetupStep.Install:
                 Setup.Present(step, _installed ? "Your TV app is installed" : "Install the TV companion",
-                    _installed ? $"AutoConnect is already on {tv}. You can keep it and set up remote access."
+                    _installed ? $"AutoConnect is already on {tv}. For versions before 1.3, select Update from APK to enable secure pairing."
                     : $"Install AutoConnect on {tv} to receive button presses. Windows may download Android tools to check the APK.",
                     _installed ? "Continue" : "Install on TV", _installed ? "Update from APK…" : null);
                 Setup.Detail.Text = Path.GetFileName(_setupApk);

@@ -19,6 +19,14 @@ namespace MiracastAutoConnect.Presentation
 
 namespace MiracastAutoConnect.Services
 {
+#if TV_LAB
+    // Public test vector shared with the isolated Android guest.
+    internal static class TriggerKey
+    {
+        public static string Load(string _, Guid id) => "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
+    }
+#endif
+
     internal static class LoginStartup
     {
         public static int Writes;
@@ -119,10 +127,16 @@ namespace MiracastAutoConnect.Services
 
         public Task<ProcessResult> RunAsync(string executable, IEnumerable<string> arguments, TimeSpan timeout,
             CancellationToken ct = default, IReadOnlyDictionary<string,string?>? environment = null,
-            Action<string>? onOutputLine = null)
+            Action<string>? onOutputLine = null, string? standardInput = null)
         {
             if (executable != "fixture") throw new InvalidOperationException("Unexpected tool");
             var command = string.Join(' ', arguments);
+            if (standardInput is not null)
+            {
+                if (!command.EndsWith(" shell -T") || !System.Text.RegularExpressions.Regex.IsMatch(standardInput, @" --es trigger_secret [0-9a-f]{64}\n\z"))
+                    throw new InvalidOperationException("Unexpected configuration transport");
+                command += " " + standardInput.Split(" --es trigger_secret")[0].Replace("'", "");
+            }
             Calls.Add(command);
             Task<ProcessResult> Ok(string text = "") => Task.FromResult(new ProcessResult(0, text, "", false));
             if (command == "start-server") return Ok();
@@ -152,7 +166,7 @@ namespace MiracastAutoConnect.Services
             if (command.Contains("cmd package query-activities")) return Ok("com.xiaomi.mitv.smartshare/.Main\ncom.android.vending/.Main");
             if (command.Contains("grep mCurrentFocus")) return Ok("mCurrentFocus=Window{123 u0 com.xiaomi.mitv.smartshare/.Main}");
             if (command.Contains("pm list packages -")) return Ok();
-            if (command.Contains(".CONFIGURE")) return Ok($"Broadcast completed: result={(Ack ? 41 : 0)}");
+            if (command.Contains(".CONFIGURE")) return Ok($"Broadcast completed: result={(Ack ? 43 : 0)}");
             if (command.Contains(".CAPTURE_KEY")) return Ok("Broadcast completed: result=42");
             if (command.Contains("MIRACAST_CAPTURE_")) { _marker = arguments.Last(); return Ok(); }
             if (command.Contains("logcat"))

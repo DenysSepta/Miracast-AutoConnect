@@ -43,7 +43,7 @@
                     <Image Width="35" Height="35" Source="{StaticResource AppSymbol}" Margin="0,0,9,0"/>
                     <StackPanel>
                         <TextBlock Text="AutoConnect" FontSize="16" FontWeight="SemiBold"/>
-                        <TextBlock Text="Miracast   /   1.2" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        <TextBlock Text="Miracast   /   1.3" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
                     </StackPanel>
                 </DockPanel>
                 <Button DockPanel.Dock="Bottom" x:Name="Skip" Content="Skip quick setup" Style="{StaticResource QuietButton}" Margin="0,10,0,0"/>

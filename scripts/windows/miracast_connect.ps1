@@ -525,20 +525,7 @@ if ($EnsureFirewallRule) {
 }
 
 if ($Install) {
-    if ($TargetDeviceName -eq 'YOUR TV NAME') {
-        throw 'Pass -TargetDeviceName with the display name Windows shows for your TV.'
-    }
-    $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $taskArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Port $Port -TargetDeviceName `"$TargetDeviceName`""
-    $action = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $taskArgs
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $currentUser
-    $principal = New-ScheduledTaskPrincipal -UserId $currentUser -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 5 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
-    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-    Set-FirewallRule
-    Start-ScheduledTask -TaskName $TaskName
-    Write-Log "Scheduled task '$TaskName' installed/updated for $currentUser." Green
-    exit 0
+    throw 'Use the desktop app to pair your TV and start the listener at sign-in.'
 }
 
 if ($DiscoverOnly) {
@@ -578,43 +565,87 @@ if ($TestNow) {
     if ($ok) { exit 0 } else { exit 3 }
 }
 
-if (-not $SkipFirewallSetup) {
-    [void](Set-FirewallRule)
+function Test-AuthenticatedTrigger {
+    param([byte[]]$Packet, [string]$Secret, [long]$Seconds, [string]$ReplayFile)
+    if ($Packet.Length -ne 113 -or $Secret -cnotmatch '\A[0-9a-f]{64}\z') { return $false }
+    $message = [Text.Encoding]::ASCII.GetString($Packet)
+    if ($message -cnotmatch '\AMAC1\|([0-9]{10})\|([0-9a-f]{32})\|([0-9a-f]{64})\z') { return $false }
+    $stamp = [long]$Matches[1]
+    $nonce = $Matches[2]
+    $tag = $Matches[3]
+    if ([Math]::Abs($Seconds - $stamp) -gt 60) { return $false }
+
+    $mac = [Security.Cryptography.HMACSHA256]::new()
+    try {
+        $mac.Key = [byte[]]$(for ($i=0; $i -lt 64; $i+=2) { [Convert]::ToByte($Secret.Substring($i,2),16) })
+        $expected = $mac.ComputeHash($Packet, 0, 48)
+        # Compare every byte, including when the first one differs (PowerShell 5.1).
+        $diff = 0
+        for ($i=0; $i -lt 32; $i++) {
+            $diff = $diff -bor ($expected[$i] -bxor [Convert]::ToByte($tag.Substring(2*$i,2),16))
+        }
+        if ($diff -ne 0) { return $false }
+    } finally { $mac.Dispose() }
+
+    # Persist only nonces and expiry times so replay protection survives tray restarts.
+    $entries = [Collections.Generic.List[string]]::new()
+    if ([IO.File]::Exists($ReplayFile)) {
+        foreach ($row in [IO.File]::ReadAllLines($ReplayFile)) {
+            if ($row -cnotmatch '\A([0-9]{10}) ([0-9a-f]{32})\z') { return $false }
+            if ([long]$Matches[1] -lt $Seconds) { continue }
+            if ($Matches[2] -ceq $nonce) { return $false }
+            $entries.Add($row)
+        }
+    }
+    if ($entries.Count -ge 256) { return $false }
+    $entries.Add("$($stamp + 60) $nonce")
+    $tmp = "$ReplayFile.$([guid]::NewGuid().ToString('N'))"
+    try {
+        [IO.File]::WriteAllLines($tmp, $entries)
+        if ([IO.File]::Exists($ReplayFile)) { [IO.File]::Replace($tmp, $ReplayFile, "$tmp.bak") }
+        else { [IO.File]::Move($tmp, $ReplayFile) }
+    } finally {
+        [IO.File]::Delete($tmp)
+        [IO.File]::Delete("$tmp.bak")
+    }
+    return $true
 }
+
+$triggerKey = $env:MAC_TRIGGER_KEY
+$env:MAC_TRIGGER_KEY = $null
+if (!$triggerKey -or $triggerKey -cnotmatch '\A[0-9a-f]{64}\z') {
+    throw 'No pairing key. Start the listener from Miracast AutoConnect.'
+}
+if (-not $SkipFirewallSetup) { [void](Set-FirewallRule) }
 try {
-    # The Android companion sends subnet/limited-broadcast UDP packets. Bind to
-    # INADDR_ANY so Windows receives broadcasts on the selected LAN interface.
-    # BindAddress is retained as a profile hint for future direct-unicast mode.
     $UdpClient = New-Object System.Net.Sockets.UdpClient($Port)
 } catch {
     Write-Log "Failed to bind UDP $Port (possibly already running): $($_.Exception.Message)" Red
     exit 1
 }
 
-Write-Log "Listening on UDP $Port on all interfaces for broadcast compatibility. Preferred PC IPv4: '$BindAddress'. Target device: '$TargetDeviceName'. No Win+K/UI automation." Green
-$signalPattern = '^(?:MS-MICE_CONNECT_REQ|CONNECT_MIRACAST)(?::(?<ip>[^:\s]+):(?<port>\d+))?$'
+Write-Log "Listening on UDP $Port for authenticated triggers. Preferred PC IPv4: '$BindAddress'. Target device: '$TargetDeviceName'. No Win+K/UI automation." Green
 $lastTrigger = [DateTime]::MinValue
 
 try {
     while ($true) {
         $remote = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
         $bytes = $UdpClient.Receive([ref]$remote)
-        $message = [System.Text.Encoding]::ASCII.GetString($bytes).Trim()
+        if (!(Test-AuthenticatedTrigger $bytes $triggerKey ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) "$LogFile.seen")) {
+            continue
+        }
         $now = Get-Date
 
         if (($now - $lastTrigger).TotalSeconds -lt $CooldownSeconds) {
             Write-Log "Cooldown: ignored trigger from $($remote.Address)." DarkGray
-        } elseif ($message -match $signalPattern) {
+        } else {
             $lastTrigger = $now
-            Write-Log "Received recognized trigger '$message' from $($remote.Address)." Cyan
+            Write-Log "Received recognized trigger 'MAC1' from $($remote.Address)." Cyan
             $ok = Invoke-TargetedConnect $TargetDeviceName $remote.Address.ToString()
             if ($ok) { Write-Log "Projection request/session succeeded for '$TargetDeviceName'." Green }
             elseif (-not $script:ReportedTargetResolutionFailure) { Write-Log "Projection attempt for '$TargetDeviceName' was not confirmed." Yellow }
             $lastTrigger = Get-Date
-        } else {
-            Write-Log "Ignored unknown UDP payload from $($remote.Address)." DarkYellow
         }
-        while ($UdpClient.Available -gt 0) { [void]$UdpClient.Receive([ref]$remote) }
     }
 } catch {
     Write-Log "Listener stopped: $($_.Exception.Message)" Red

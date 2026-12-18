@@ -80,6 +80,7 @@ public sealed class SettingsService
         _directory = Path.GetFullPath(directory);
     }
 
+    internal string DirectoryPath => _directory;
     private string SettingsPath => Path.Combine(_directory, "settings.json");
     private string BackupPath => SettingsPath + ".bak";
 

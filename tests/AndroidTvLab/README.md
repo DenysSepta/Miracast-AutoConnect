@@ -1,6 +1,6 @@
 # Android TV lab for Windows
 
-This opt-in suite requires the dedicated local AVD. It is intentionally outside the offline `*Smoke` loop. Start it with **run.pyw** (Python 3.11 for Windows) or use the following command at the root of the development checkout.
+Set TV_LAB_SDK to your Android SDK folder and TV_LAB_IMAGE to the Android TV API 36 x86_64 image directory containing system.img. Place a signed build in src/MiracastAutoConnect.Desktop/companion/MiracastAutoConnect.apk. The lab uses a dedicated local AVD. It is intentionally outside the offline `*Smoke` loop. Start it with **run.pyw** (Python 3.11 for Windows) or use the following command at the root of the development checkout.
 
 ```powershell
 python -B tests/AndroidTvLab/lab.py run
@@ -25,7 +25,7 @@ Find screenshots of each screen and the last results in `artifacts/tv-lab/fresh`
 
 The AVD name is `Miracast_DEV_TV36`. The process checks for free TCP ports 15041, 5672 and 5673 and refuses to reuse a running server or guest. A dedicated ADB server, private ADB keys and explicit `emulator-5672` targeting isolate the test from the default desktop ADB server. Both Android properties and the console must confirm the expected virtual device. This port pair is intentionally outside the default emulator scan range. The private server includes it in its own local scan.
 
-The fixture uses 127.0.0.1 **inside Android**. It receives both message formats on 48761 and the companion's compatibility port 7250. ADB transports the observations back to Windows. No UDP test socket is bound on the PC. Never substitute a LAN address, the host alias 10.0.2.2 or a physical TV serial. The fixture signer and the emulator data stay under `.local/tv-lab`. Keep that directory out of version control.
+The fixture uses 127.0.0.1 **inside Android**. It verifies three identical HMAC packets on 48761 and fails if anything arrives on legacy port 7250. ADB transports the observations back to Windows. No UDP test socket is bound on the PC. Never substitute a LAN address, the host alias 10.0.2.2 or a physical TV serial. The fixture signer and the emulator data stay under `.local/tv-lab`. Keep that directory out of version control.
 
 ## Coverage
 
