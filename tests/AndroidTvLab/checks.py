@@ -1,5 +1,6 @@
 """Headless end-to-end checks for the dedicated TV lab, never a hardware test."""
 import hmac
+from pathlib import Path
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -172,9 +173,59 @@ def wizard():
             child.wait()
 
 
+def wait_bound():
+    for _ in range(60):
+        if "Miracast AutoConnect" in shell("dumpsys accessibility | grep 'Bound services:'"):
+            return True
+        time.sleep(.5)
+    return False
+
+
+def upgrade():
+    previous = Path(ENV["TV_LAB_UPGRADE"])
+    check(sha256(previous.read_bytes()).hexdigest() ==
+          "12c3afea264a02bb0d27b1b8279662139bd0a229214778db8389f6a14de7d82b",
+          "Official 1.2.0 APK hash")
+    check(not shell("pm path " + PKG, check=False) and
+          shell("settings get secure enabled_accessibility_services") in ("", "null"),
+          "Disposable TV has no companion or previous permissions")
+    home()
+    check("Success" in adb("install", str(FIXTURE), timeout=80), "Install receiver fixture")
+    check("Success" in adb("install", str(previous), timeout=80), "Install public 1.2.0")
+    args = f"--es receiver_package {TARGET} --es pc_ip 127.0.0.1 --ei udp_port 48761 --es trigger_key_codes 135"
+    check(shell(ACTION + "CONFIGURE " + args).endswith("result=41"), "Old APK accepted F5 on guest loopback")
+    check(not configure("135"), "Old APK cannot acknowledge authenticated pairing")
+    shell("am start -W -a android.settings.ACCESSIBILITY_SETTINGS")
+    grant_access()
+    home()
+    check("Success" in adb("install", "-r", str(APK), timeout=80), "In-place upgrade with matching certificate")
+    check(wait_bound(), "Accessibility retained after upgrade")
+    check(not shell(ACTION + "CONFIGURE " + args).endswith("result=41"), "Legacy configuration rejected")
+    for suffix in ("", " --es trigger_secret abc"):
+        check(not shell(ACTION + "CONFIGURE_V2 " + args + suffix).endswith("result=43"),
+              "Missing key rejected" if not suffix else "Malformed key rejected")
+    with observe("before-sync.txt") as packets:
+        press(F5)
+        check(not packets and TARGET not in focus(), "No trigger or receiver launch before pairing")
+        check(configure("135"), "Sync F5 with the new key")
+        press(F5)
+        burst(packets, "F5 after pairing")
+    home()
+
+
 def exercise():
     ensure_tv()
     check(shell("getprop ro.build.version.sdk") == "36", "Android TV API 36")
+    if ENV.get("TV_LAB_UPGRADE"):
+        if not ENV.get("TV_LAB_SECOND_BOOT"):
+            upgrade()
+            return
+        check(wait_bound(), "Accessibility restarted after a cold boot")
+        home()
+        with observe("after-boot.txt") as packets:
+            press(F5)
+            burst(packets, "Saved F5 and key after reboot without ADB reconfiguration")
+        home()
     if ENV.get("TV_LAB_FRESH"):
         (OUT / "granted").unlink(missing_ok=True)
         check(not shell("pm path " + PKG, check=False) and

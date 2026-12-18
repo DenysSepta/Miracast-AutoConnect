@@ -31,6 +31,8 @@ LOG = LAB / "emulator.log"
 ENV = dict(os.environ)
 ENV["PATH"] = str(ADB.parent) + os.pathsep + ENV["PATH"]
 ENV.pop("TV_LAB_FRESH", None)
+ENV.pop("TV_LAB_UPGRADE", None)
+ENV.pop("TV_LAB_SECOND_BOOT", None)
 for k in ("ANDROID_SERIAL", "ADB_VENDOR_KEYS", "ANDROID_ADB_SERVER_ADDRESS", "ADB_SERVER_SOCKET"):
     ENV.pop(k, None)
 ENV.update(ANDROID_HOME=str(SDK), ANDROID_SDK_ROOT=str(SDK), ANDROID_USER_HOME=str(HOME),
@@ -217,17 +219,28 @@ def automatic():
     try:
         build()
         launch(False)
+        if "TV_LAB_UPGRADE" in ENV:
+            ENV["TV_LAB_SECOND_BOOT"] = "1"
+            for _ in range(50):
+                if not any(active(port) for port in (SERVER, CONSOLE, CONSOLE + 1)):
+                    break
+                time.sleep(.2)
+            launch(False)
     except Exception as ex:
         report(str(ex))
         raise
     report()
 
 
-def fresh(hold=False):
+def fresh(hold=False, previous=None):
     """Use a new private AVD directory without wiping the persistent fixture."""
     global AVD, AVDS, OUT
-    OUT = OUT / "fresh"
-    ENV["TV_LAB_FRESH"] = str(OUT)
+    OUT = OUT / ("upgrade" if previous else "fresh")
+    LAB.mkdir(parents=True, exist_ok=True)
+    if previous:
+        ENV["TV_LAB_UPGRADE"] = str(previous.resolve(strict=True))
+    else:
+        ENV["TV_LAB_FRESH"] = str(OUT)
     ENV["ADB_MDNS"] = "0"
     with tempfile.TemporaryDirectory(prefix="first-run-", dir=LAB) as directory:
         AVDS = Path(directory)
@@ -241,13 +254,19 @@ def fresh(hold=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["run", "hold", "stop", "fresh", "hold-fresh"])
-    mode = parser.parse_args().action
+    parser.add_argument("action", choices=["run", "hold", "stop", "fresh", "hold-fresh", "upgrade"])
+    parser.add_argument("--previous-apk", type=Path, help="Official 1.2.0 APK for the upgrade test")
+    args = parser.parse_args()
+    mode = args.action
+    if mode == "upgrade" and not args.previous_apk:
+        parser.error("upgrade requires --previous-apk")
     if mode == "stop":
         (LAB / f"stop-{int((LAB/'session').read_text())}").touch()
     else:
         sys.modules["lab"] = sys.modules[__name__]
-        if mode in ("fresh", "hold-fresh"):
+        if mode == "upgrade":
+            fresh(previous=args.previous_apk)
+        elif mode in ("fresh", "hold-fresh"):
             fresh(mode == "hold-fresh")
         elif mode == "hold":
             launch(True)

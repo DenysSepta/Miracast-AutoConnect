@@ -14,6 +14,19 @@ Double-click **fresh.pyw** or run `python -B tests/AndroidTvLab/lab.py fresh` at
 
 Find screenshots of each screen and the last results in `artifacts/tv-lab/fresh`. The console-free launchers write a live run.log. A complete run takes several minutes. Only one lab instance can run at a time.
 
+## Upgrade from 1.2.0 and verify Windows authentication
+
+Use the signed release APK in the desktop companion folder and download the [original v1.2.0 APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.2.0/MiracastAutoConnect.apk) separately. Run these commands from the repository root in PowerShell.
+
+```powershell
+python -B tests/AndroidTvLab/lab.py upgrade --previous-apk "C:\Downloads\MiracastAutoConnect-1.2.0.apk"
+powershell.exe -NoProfile -File tests/AndroidTvLab/VerifyPackets.ps1 -Directory artifacts/tv-lab/upgrade
+```
+
+The first command verifies the old file hash and boots a disposable TV. It sets up F5 on 1.2.0, grants Accessibility through TV Settings and upgrades in place. It checks that an unpaired shortcut stays inactive, pairs it, closes the emulator and cold boots the same guest. It presses F5 before any new configuration. It then tests capture with no input, mixed keys and repeated presses, changes the binding and checks that a rejected configuration leaves the previous binding intact. The temporary TV is removed at the end of the run.
+
+The second command passes the four captured bursts to the production Windows PowerShell validator. It uses the recorded packet time to make replay, expiry and wrong-key checks repeatable. This step never starts a Windows listener or requests projection. The public test key works only with this lab fixture. Results are in `artifacts/tv-lab/upgrade`.
+
 ## Results
 
 - `artifacts/tv-lab/run.log` records live progress for the console-free launcher.
@@ -31,7 +44,7 @@ The fixture uses 127.0.0.1 **inside Android**. It verifies three identical HMAC 
 
 The WPF test constructs the real views in memory and calls the wizard handlers. It uses the known AVD endpoint, verifies an installed companion and an already enabled accessibility service, and exercises the production ADB, capture, parser, settings sync and launch code. It waits for Ready and uses Android's [uinput test device](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/cmds/uinput/README.md) to generate key down and up events. Ordinary shell key injection moved the launcher selection without reaching the accessibility key filter on the tested image.
 
-Only the persistent test installs the companion in Python. Both tests drive WPF button events in memory. LAN discovery, wireless pairing, Windows dialogs, firewall prompts, sign-in, listener and Windows wireless display operations are skipped or simulated. The guest receiver is a launch target. Real streaming, reconnection, OEM key handling, Windows DPI and tray behavior still require separate testing.
+The persistent and upgrade tests install the companion through Python. Clean setup installs it from the wizard. All three tests drive WPF button events in memory. LAN discovery, wireless pairing, Windows dialogs, firewall prompts, sign-in, listener and Windows wireless display operations are skipped or simulated. The guest receiver is a launch target. Real streaming, reconnection, OEM key handling, Windows DPI and tray behavior still require separate testing.
 
 ## Local prerequisites
 
