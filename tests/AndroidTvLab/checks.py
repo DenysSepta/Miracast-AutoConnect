@@ -133,12 +133,12 @@ def grant_access():
     screen("tv-access", ["Accessibility"])
     shell("input keyevent " + "20 " * 14)
     check("Miracast AutoConnect" in screen("tv-off", ["Miracast AutoConnect", "Off"]),
-          "D-pad focused the DEV service")
+          "D-pad focused the AutoConnect service")
     shell("input keyevent 23")
     screen("tv-service", ["Miracast AutoConnect"])
     shell("input keyevent 23")
     check("OK" in screen("tv-check", ["Use Miracast AutoConnect?", "OK", "Cancel"]),
-          "Confirmed the DEV permission dialog before pressing OK")
+          "Confirmed the AutoConnect permission dialog before pressing OK")
     shell("input keyevent 23; sleep 1; input keyevent 4")
     screen("tv-enabled", ["Miracast AutoConnect", "On"])
     check("Miracast AutoConnect" in shell("dumpsys accessibility | grep 'Bound services:'"),
@@ -192,7 +192,7 @@ def exercise():
             screenshot("receiver")
         return
     check("Success" in adb("install", "-r", str(FIXTURE), timeout=80), "Install receiver fixture")
-    check("Success" in adb("install", "-r", str(APK), timeout=80), "In-place DEV APK installation")
+    check("Success" in adb("install", "-r", str(APK), timeout=80), "In-place AutoConnect APK installation")
     check(configure("135"), "Configuration ACK 43, guest-only address")
     capture(False)
     for _ in range(45):
@@ -201,7 +201,7 @@ def exercise():
         time.sleep(.5)
     check(PKG + ".RemoteButtonService" in shell("settings get secure enabled_accessibility_services")
           and "Miracast AutoConnect" in shell("dumpsys accessibility | grep 'Bound services:'"),
-          "DEV accessibility bound after cold boot and in-place update")
+          "AutoConnect accessibility bound after cold boot and in-place update")
     home()
     shell("log -p i -t MiracastAutoConnect TVLAB_BEGIN_" + str(time.time_ns()))
     with observe() as packets:

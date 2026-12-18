@@ -45,9 +45,9 @@ The public APK uses the same signing certificate as v1.2.0. If you used a develo
 | Environment | What was verified |
 | --- | --- |
 | Real hardware, earlier builds | Xiaomi TV A 65 (2025), Windows 11 Home build 26300, Realtek RTL8852BE. The remote triggered desktop mirroring. The Windows listener worked after reboot. In development testing, the TV service also recovered after a TV restart. [Original hardware report](https://github.com/DenysSepta/Miracast-AutoConnect/blob/716fe3c/README.md). |
-| Android TV emulator, API 36 x86_64 | Clean setup of the 1.3 protocol with a test build. The headless wizard used real ADB to install the APK, checked Accessibility, captured a virtual F5, saved the configuration and opened a test receiver. The lab verified the HMAC and destination port on guest loopback. Windows projection, listener startup and sign-in were simulated. [Run the lab](tests/AndroidTvLab/README.md). |
+| Android TV emulator, API 36 x86_64 | The published v1.3.0 APK passed [54 clean setup checks](docs/emulator-v1.3.0.json). The headless wizard used real ADB to install the APK, checked Accessibility, captured a virtual F5, saved the configuration and opened a test receiver. The lab verified the HMAC and destination port on guest loopback. Windows projection, listener startup and sign-in were simulated. [Run the lab](tests/AndroidTvLab/README.md). |
 
-The emulator cannot establish physical remote compatibility, Wi-Fi Direct performance or video output. **The 1.3 release still needs a hardware retest.** [Share results](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) with your TV model, Windows build and adapter.
+The report records the [release APK hash](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt). Two test names still say DEV because they came from the original lab. The emulator cannot establish physical remote compatibility, Wi-Fi Direct performance or video output. **The 1.3 release still needs a hardware retest.** [Share results](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) with your TV model, Windows build and adapter.
 
 ## Verify downloads
 
@@ -59,13 +59,15 @@ The **APK signing certificate SHA-256** is
 
 Compare it with `apksigner verify --print-certs MiracastAutoConnect.apk`. File checksums change between releases. Check [SHA256SUMS.txt](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt) and the [archive contents](docs/build.md#check-downloaded-assets).
 
-Starting with 1.3, use GitHub CLI to verify the build provenance of the ZIP, standalone APK and extracted executable. The EXE has no Windows Authenticode signature.
+Starting with 1.3, use a current GitHub CLI to verify the build provenance of the ZIP, standalone APK and extracted executable. The EXE has no Windows Authenticode signature.
 
 ```powershell
 gh attestation verify MiracastAutoConnect-win-x64.zip -R DenysSepta/Miracast-AutoConnect
 gh attestation verify MiracastAutoConnect.apk -R DenysSepta/Miracast-AutoConnect
 gh attestation verify .\MiracastAutoConnect\MiracastAutoConnect.exe -R DenysSepta/Miracast-AutoConnect
 ```
+
+Verified with GitHub CLI 2.108.0. If an older CLI reports an unsupported Sigstore key type, update the CLI and retry.
 
 ## Troubleshooting
 
