@@ -1,18 +1,20 @@
 # Miracast AutoConnect
 
-Press a spare button on your TV remote to mirror your Windows desktop. The Android TV app opens the receiver. The Windows app connects to the display you picked and shows progress from the tray.
+**Mirror your Windows desktop on Android TV with one press of your TV remote.** Set up a spare button once. Each time you press it, the TV opens its Miracast receiver and Windows connects to your saved display.
 
-**[Download v1.3.0 for Windows x64](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect-win-x64.zip)** · [TV APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect.apk) · [SHA256SUMS](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt) · [Release notes](https://github.com/DenysSepta/Miracast-AutoConnect/releases/tag/v1.3.0) · [Website](https://denyssepta.github.io/Miracast-AutoConnect/)
+**[Download v1.3.0 for Windows x64](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect-win-x64.zip)** · [Setup instructions](#quick-start) · [Compatibility](#before-you-start) · [Website](https://denyssepta.github.io/Miracast-AutoConnect/)
 
-The ZIP includes the APK and both Windows scripts. The Windows EXE is unsigned. [Verify downloads](#verify-downloads) before running it.
+The ZIP includes the TV app and both Windows scripts. The Windows EXE is unsigned. [Verify downloads](#verify-downloads) before running it.
 
-**Upgrading from 1.2?** Update both apps and use **Sync to TV** once. Version 1.3 rejects the old unauthenticated UDP messages.
+## Quick Setup
 
-![Quick Setup in Windows, choosing a spare remote button](docs/assets/quick-setup.png)
+![Quick Setup in Miracast AutoConnect on Windows, from connecting the TV and assigning a remote button to selecting the wireless display and saving startup preferences](docs/assets/quick-setup.gif)
+
+[View a still screenshot](docs/assets/quick-setup.png) · [Release notes](https://github.com/DenysSepta/Miracast-AutoConnect/releases/tag/v1.3.0) · [Upgrading from 1.2](#upgrading-from-12)
 
 ## Before you start
 
-- Try **Win + K** with the TV’s Miracast receiver open. Both devices must support Miracast. Chromecast alone cannot receive this projection.
+- Open the TV’s Miracast receiver, press **Win + K** on your PC and select the TV. Check that your desktop appears, then disconnect. Both devices need Miracast. Chromecast alone won’t work.
 - Use Windows 10 version 1809 or later or Windows 11 on x64, Windows PowerShell 5.1 and a compatible Wi-Fi adapter and graphics driver. Leave Wi-Fi on.
 - Use Android TV or Google TV running Android 6 or later. Setup requires ADB debugging and button shortcuts need Android Accessibility. Some TV manufacturers reserve specific keys.
 - Use a trusted private network. Keep the PC and TV clocks set automatically. Enable debugging only for setup and changes.
@@ -22,13 +24,15 @@ The ZIP includes the APK and both Windows scripts. The Windows EXE is unsigned. 
 1. Extract the **entire ZIP** to a permanent folder. Open `MiracastAutoConnect.exe`. Quick Setup starts automatically if there are no saved TVs.
 2. Check the bundled APK. The wizard can download Android Platform Tools from Google. Enable debugging on the TV, pair or connect, and approve your PC.
 3. Install the TV app. Enable **Miracast AutoConnect** under Accessibility on the TV. Return to the wizard to verify access.
-4. Choose a spare button. Start capture, wait for **Ready**, then press once. Select the receiver app and a PC address the TV can reach. Sync the settings.
-5. Open the TV receiver, search for displays and select its exact Windows name. Start the listener. Review the firewall prompt for your private subnet.
-6. Choose whether to start listeners at sign-in. Press the mapped button and check for your desktop on the TV.
+4. Click **Start capture**, wait for **Ready** and press a spare remote button once. Choose your TV’s Miracast app, or open it on the TV and click **Detect open app**. Check the PC address under **Network settings**, then click **Save to TV**.
+5. Click **Open receiver**, then **Find displays**. Select the exact name shown on the TV and click **Use selected display**. Click **Start listening** and review the firewall prompt for your private subnet.
+6. Choose whether to start listeners at sign-in and click **Save preferences**. Press the mapped button and check for your desktop on the TV.
 
 Use **Quick setup** again to add a TV. Give each TV a separate UDP port. Change buttons under **Devices → Sync to TV** without reinstalling. You can disable debugging between changes.
 
 ## Upgrading from 1.2
+
+Update both apps and use **Sync to TV** once. Version 1.3 rejects the old unauthenticated UDP messages.
 
 1. Exit the old app from the tray. Stop any legacy scheduled listener.
 2. Extract **all** files from the ZIP. Keep the existing installation path if you use startup at sign-in. The EXE, scripts and companion APK need to come from the same release.
@@ -59,6 +63,8 @@ Both emulator reports include the [published APK hash](https://github.com/DenysS
 **Version 1.3.0 still needs a hardware retest.** [Share results](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) with your TV model, Windows build and adapter.
 
 ## Verify downloads
+
+[Standalone TV APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect.apk) · [SHA256SUMS](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt)
 
 The **APK signing certificate SHA-256** is
 
