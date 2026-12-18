@@ -1,14 +1,19 @@
-## Control your Windows desktop from the TV remote
+## Pair the TV with your PC before using the remote
 
-Download **MiracastAutoConnect-win-x64.zip**, extract the entire folder and run **MiracastAutoConnect.exe**. The ZIP includes the signed Android TV companion and both Windows scripts. The separate APK is for manual installation.
+**Pre-release for testing.** Version 1.3 changes the UDP protocol. Update Windows and Android together. Old plaintext triggers no longer work.
 
-- Quick Setup walks through ADB, TV installation, Accessibility, remote shortcuts, display selection and Windows sign-in.
-- Save multiple TV profiles and change button assignments without reinstalling the APK.
-- Follow connection progress in Windows notifications. Reconnecting adds a step for the previous session. Experimental fast reconnect is opt-in.
-- Keep the listener in the tray and use diagnostics to check display discovery.
+1. Exit the old desktop app from the tray and stop any legacy listener.
+2. Download **MiracastAutoConnect-win-x64.zip**, extract the entire folder and open **MiracastAutoConnect.exe**. The ZIP includes the signed Android TV APK.
+3. For an existing TV, select **Devices → Install or update**, then **Sync to TV**. For a new TV, run Quick Setup. Keep both clocks set automatically.
+4. Start the listener under **Projection**. Check **Settings → Startup** if you moved the app.
 
-**Upgrading from a script or development APK?** Stop any listener already using the same port. A differently signed Android build requires a fresh installation. Save your settings first.
+## Changes since 1.2.0
 
-Requires a Miracast-capable Windows x64 PC and an Android TV with a Miracast receiver. Use a trusted private network. The Windows executable is unsigned. Verify downloads against **SHA256SUMS.txt**.
+- Each TV gets its own HMAC-SHA-256 key. Windows rejects unsigned, stale and repeated requests. The TV sends only to the configured PC and port.
+- Saved buttons load on startup. A normal EXE launch uses the matching sign-in profile when there is exactly one. Find TVs retries saved ADB addresses.
+- Windows sign-in starts saved listeners in the tray. The Windows app now has a multi-size taskbar icon.
+- GitHub Actions provides build attestations for the ZIP, APK and EXE. The EXE still has no Authenticode signature.
 
-[Setup guide](https://github.com/DenysSepta/Miracast-AutoConnect#quick-start) · [Compatibility and troubleshooting](https://github.com/DenysSepta/Miracast-AutoConnect#troubleshooting) · [Report an issue](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose)
+Use a trusted private network for ADB setup. The Windows PC and TV must support Miracast. Switching from an APK signed by another key may require a fresh install and Accessibility approval.
+
+[Verify downloads](https://github.com/DenysSepta/Miracast-AutoConnect/tree/v1.3.0#verify-downloads) · [Report your hardware results](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose)

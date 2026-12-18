@@ -1,63 +1,86 @@
 # Miracast AutoConnect
 
-**Press a TV remote button to mirror your Windows desktop.** The Android TV companion opens your TV’s Miracast receiver and asks the Windows app to connect. The PC can stay in the tray. You can leave Win + K closed.
+Press a spare button on your TV remote to mirror your Windows desktop. The Android TV app opens the receiver. The Windows app connects to the display you picked and shows progress from the tray.
 
-[**Download for Windows x64**](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect-win-x64.zip) · [Android TV APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect.apk) · [Checksums](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/SHA256SUMS.txt) · [Website](https://denyssepta.github.io/Miracast-AutoConnect/) · [Release notes](https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest)
+**[Download v1.3.0 for Windows x64](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect-win-x64.zip)** · [TV APK](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect.apk) · [SHA256SUMS](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt) · [Release notes](https://github.com/DenysSepta/Miracast-AutoConnect/releases/tag/v1.3.0) · [Website](https://denyssepta.github.io/Miracast-AutoConnect/)
 
-The portable Windows ZIP includes the desktop executable, both PowerShell scripts and the signed APK. Download the APK separately only for manual installation. The EXE is unsigned. [Verify the archive](docs/build.md#check-downloaded-assets) before running it.
+**Pre-release.** The ZIP includes the APK and both Windows scripts. The Windows EXE is unsigned. [Verify downloads](#verify-downloads) before running it.
 
-![Quick Setup in Windows showing the remote button step](docs/assets/quick-setup.png)
+**Upgrading from 1.2?** Update both apps and use **Sync to TV** once. Version 1.3 rejects the old unauthenticated UDP messages.
+
+![Quick Setup in Windows, choosing a spare remote button](docs/assets/quick-setup.png)
 
 ## Before you start
 
-- **PC** — Windows 10 version 1809 or later or Windows 11, x64, Windows PowerShell 5.1, a Miracast-capable Wi-Fi adapter and graphics driver. Keep Wi-Fi enabled.
-- **TV** — Android TV or Google TV with a working Miracast receiver. The APK targets devices running Android 6.0 or later. Available features depend on firmware. Chromecast support alone is insufficient.
-- **Network** — use a trusted private network. The PC and TV need to reach each other for setup and local triggers. No service account is required.
-- **Check compatibility first** — open the TV’s wireless display receiver and try connecting manually from Win + K. If Windows cannot mirror to the TV, resolve that first.
+- Try **Win + K** with the TV’s Miracast receiver open. Both devices must support Miracast. Chromecast alone cannot receive this projection.
+- Use Windows 10 version 1809 or later or Windows 11 on x64, Windows PowerShell 5.1 and a compatible Wi-Fi adapter and graphics driver. Leave Wi-Fi on.
+- Use Android TV or Google TV running Android 6 or later. Setup requires ADB debugging and button shortcuts need Android Accessibility. Some TV manufacturers reserve specific keys.
+- Use a trusted private network. Keep the PC and TV clocks set automatically. Enable debugging only for setup and changes.
 
 ## Quick start
 
-1. Extract the **whole ZIP** into a permanent folder. Open `MiracastAutoConnect.exe`. Quick Setup starts on first use. You can skip it or reopen it to add another TV.
-2. Check the included APK and Android Platform Tools. The wizard can download ADB from Google. On the TV, enable developer options and debugging, then connect or pair the PC. Approve only the PC you recognize.
-3. Install the TV companion from the wizard. For remote shortcuts, enable **Miracast AutoConnect** under Android Accessibility and let the wizard verify it.
-4. Choose a spare button. Start capture, wait for **Ready**, press once and sync the mapping. You can change shortcuts later without reinstalling. Some manufacturer keys never reach Android Accessibility.
-5. Select the TV’s receiver app. Open its waiting screen, search for displays, and confirm the exact Windows display name. Choose the PC address reachable from the TV.
-6. Start the listener. If prompted, review the private-network firewall rule. Choose whether to launch at Windows sign-in, then press the mapped button and check the TV for your desktop.
+1. Extract the **entire ZIP** to a permanent folder. Open `MiracastAutoConnect.exe`. Quick Setup starts automatically if there are no saved TVs.
+2. Check the bundled APK. The wizard can download Android Platform Tools from Google. Enable debugging on the TV, pair or connect, and approve your PC.
+3. Install the TV app. Enable **Miracast AutoConnect** under Accessibility on the TV. Return to the wizard to verify access.
+4. Choose a spare button. Start capture, wait for **Ready**, then press once. Select the receiver app and a PC address the TV can reach. Sync the settings.
+5. Open the TV receiver, search for displays and select its exact Windows name. Start the listener. Review the firewall prompt for your private subnet.
+6. Choose whether to start listeners at sign-in. Press the mapped button and check for your desktop on the TV.
 
-At Windows sign-in, AutoConnect can start saved listeners in the tray. The separate manual launch setting controls whether listeners start when you open the app yourself. Both options are in **Settings → Startup**. For background startup, approve any required firewall rules from **Projection** first.
-
-You can also open the configured companion from the TV launcher. ADB is used for setup and changes. You can turn debugging off between changes. Keep the Windows app running in the tray for button requests.
-
-## What happens when you press the button
-
-The TV sends a short local UDP request. The listener calls the Windows projection API for the selected receiver. Notifications show discovery, connection, confirmation and session detection. A previous session adds a disconnection step. Windows may hide banners while duplicating your screen. Check the TV for the actual picture.
-
-Each TV has a saved profile and a separate listener port. Windows handles one projection at a time. **Fast reconnect** is experimental and off by default. In **Projection**, stop the listener, select **Try fast reconnect for this TV**, then start it again. It attempts targeted release only when the previous session and TV identity can be checked. Otherwise it waits or stops safely.
+Use **Quick setup** again to add a TV. Give each TV a separate UDP port. Change buttons under **Devices → Sync to TV** without reinstalling. You can disable debugging between changes.
 
 ## Upgrading
 
-- **Old PowerShell listener** — stop its scheduled task before starting a desktop listener on the same port. Check its trigger at sign-in to avoid conflicts after reboot. See [Windows setup](docs/windows-setup.md).
-- **Older or self-built APK** — Android requires a compatible signing certificate for in-place updates. If the signer differs, record your settings first. Removing the old companion erases its data and requires setup and Accessibility approval again. Do not remove the TV’s receiver.
-- **Desktop updates** — exit from the tray, extract the new package into its own folder and review the sign-in entry if the path changed. Profiles live under `%LOCALAPPDATA%\DenysSepta\MiracastAutoConnect`.
+Exit from the tray and stop any earlier standalone listener. Extract the new ZIP, open **Devices → Install or update**, then **Sync to TV**. Review the startup entry if the folder changed. Windows profiles live in `%LOCALAPPDATA%\DenysSepta\MiracastAutoConnect`.
+
+The public APK uses the same signing certificate as v1.2.0. If you used a development APK signed by a different key, record your settings first. Removing the old companion deletes its data and requires Accessibility approval again. Leave your TV’s Miracast receiver installed.
+
+## Daily use
+
+- **Settings → Startup** controls saved listeners at Windows sign-in and on manual launch separately. At sign-in, the app starts in the tray.
+- **Projection** shows the selected target. To try experimental fast reconnect, stop the listener, select **Try fast reconnect for this TV**, then start it again. The default reconnect waits for Windows to release the previous session.
+- Notifications show connection progress. Windows can hide banners during screen duplication. Confirm the picture on the TV.
+
+## Tested
+
+| Environment | What was verified |
+| --- | --- |
+| Real hardware, earlier builds | Xiaomi TV A 65 (2025), Windows 11 Home build 26300, Realtek RTL8852BE. The remote triggered desktop mirroring. The Windows listener worked after reboot. In development testing, the TV service also recovered after a TV restart. [Original hardware report](https://github.com/DenysSepta/Miracast-AutoConnect/blob/716fe3c/README.md). |
+| Android TV emulator, API 36 x86_64 | Clean setup of the 1.3 protocol with a test build. The headless wizard used real ADB to install the APK, checked Accessibility, captured a virtual F5, saved the configuration and opened a test receiver. The lab verified the HMAC and destination port on guest loopback. Windows projection, listener startup and sign-in were simulated. [Run the lab](tests/AndroidTvLab/README.md). |
+
+The emulator cannot establish physical remote compatibility, Wi-Fi Direct performance or video output. **The 1.3 release still needs a hardware retest.** [Share results](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) with your TV model, Windows build and adapter.
+
+## Verify downloads
+
+The **APK signing certificate SHA-256** is
+
+```text
+9655CF5AB57CA6ECFFBD2C5E83851EFFFBE60902E2A98B2C1A9724A43E45D96B
+```
+
+Compare it with `apksigner verify --print-certs MiracastAutoConnect.apk`. File checksums change between releases. Check [SHA256SUMS.txt](https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt) and the [archive contents](docs/build.md#check-downloaded-assets).
+
+Starting with 1.3, use GitHub CLI to verify the build provenance of the ZIP, standalone APK and extracted executable. The EXE has no Windows Authenticode signature.
+
+```powershell
+gh attestation verify MiracastAutoConnect-win-x64.zip -R DenysSepta/Miracast-AutoConnect
+gh attestation verify MiracastAutoConnect.apk -R DenysSepta/Miracast-AutoConnect
+gh attestation verify .\MiracastAutoConnect\MiracastAutoConnect.exe -R DenysSepta/Miracast-AutoConnect
+```
 
 ## Troubleshooting
 
 | Symptom | First check |
 | --- | --- |
-| TV missing in setup | Choose **Find TVs** to retry saved ADB addresses after a reboot. If the address changed, check the TV’s current IP, debugging port and pairing prompt. |
-| No button captured | Check Accessibility, wait for Ready and try a spare key. Some system and OEM keys are reserved. |
-| Port busy | Check for a second listener or legacy task. Each saved TV needs its own UDP port. |
-| Trigger received, no picture | Keep the receiver open, confirm the exact display in Projection and check manual Win + K. |
-| Reconnect waits | Windows may need up to a minute to release the old session. Leave the receiver open. |
+| TV missing after restart | Use **Find TVs** to retry saved ADB addresses. Check the TV’s IP, debugging port and authorization prompt. |
+| No button captured | Check Accessibility, wait for Ready and try another key. |
+| Port busy | Stop a duplicate listener or an old scheduled task. |
+| Button does nothing | Update both apps, check the clocks, PC address and firewall, then use **Sync to TV**. |
+| Trigger received, no picture | Check the selected display with Win + K. Leave the receiver open while Windows releases any earlier session. |
+
+[Windows setup](docs/windows-setup.md) · [Build and test](docs/build.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 ## Privacy and security
 
-The local trigger is unauthenticated. A device on the network may request projection of your desktop. Keep the firewall limited to the private subnet, avoid shared networks and never expose the ports to the internet. Android Accessibility can observe remote key events. During capture, key metadata is written to the TV log for a limited time. Review diagnostics before sharing. [Network protocol](docs/network-protocol.md) · [Security policy](SECURITY.md)
+Each TV has its own HMAC-SHA-256 key. Windows rejects unsigned, repeated and expired projection requests. Keep the firewall limited to the private subnet. Legacy TCP ADB can expose the key during setup. Do not forward ports to the internet. Android Accessibility sees key events. During capture, key metadata appears briefly in the TV log. Review diagnostics before sharing.
 
-## Development
-
-- [Build, test and package](docs/build.md) · [Android TV emulator lab](tests/AndroidTvLab/README.md)
-- [Windows desktop](src/MiracastAutoConnect.Desktop) · [TV companion](android-companion) · [Windows scripts](scripts/windows)
-- [Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose) · [MIT license](LICENSE)
-
-Maintained by [Denys Septa](https://github.com/DenysSepta).
+[Protocol and key storage](docs/network-protocol.md) · [Security policy](SECURITY.md) · [Maintainer](https://github.com/DenysSepta)
