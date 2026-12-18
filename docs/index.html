@@ -1,68 +1,86 @@
 <!doctype html>
 <html lang="en" id="top">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Miracast AutoConnect — Windows to Android TV</title>
-<meta name="description" content="Mirror a Windows PC to Android TV with a remote shortcut. Download the open-source Windows app with the signed TV companion and follow Quick Setup.">
-<meta name="theme-color" content="#0b0d16">
-<link rel="canonical" href="https://denyssepta.github.io/Miracast-AutoConnect/">
-<meta property="og:title" content="Miracast AutoConnect">
-<meta property="og:description" content="From your PC to your TV with one remote button.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://denyssepta.github.io/Miracast-AutoConnect/assets/quick-setup.png">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miracast AutoConnect for Windows and Android TV</title>
+  <meta name="description" content="Use a TV remote button to mirror your Windows desktop. Get the open-source Windows app, Android TV companion and setup guide.">
+  <meta name="theme-color" content="#f6f7fc">
+  <link rel="canonical" href="https://denyssepta.github.io/Miracast-AutoConnect/">
+  <meta property="og:title" content="Miracast AutoConnect">
+  <meta property="og:description" content="Mirror your Windows desktop with a button on your TV remote.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://denyssepta.github.io/Miracast-AutoConnect/assets/quick-setup.png?v=130">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=130">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a class="brand" href="#top"><img width="35" height="35" src="./favicon.svg" alt="">Miracast <b>AutoConnect</b></a>
-<nav aria-label="Main"><a href="#setup">Quick setup</a><a href="#downloads">Downloads</a><a href="#faq">FAQ</a></nav>
-<a class="github" href="https://github.com/DenysSepta/Miracast-AutoConnect">GitHub <span aria-hidden="true">↗</span></a>
-</div></header>
+<a class="skip" href="#main">Skip to downloads</a>
+<header class="wrap">
+  <a class="brand" href="#top"><img src="favicon.svg" width="36" height="36" alt="">Miracast AutoConnect</a>
+  <nav aria-label="Main">
+    <a href="#setup">Setup</a>
+    <a href="#testing">Test results</a>
+    <a href="https://github.com/DenysSepta/Miracast-AutoConnect">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 <main id="main">
-<div class="wrap hero">
- <div class="intro">
-  <a class="version" href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest"><span>v1.2.0</span> Windows app + TV companion <i aria-hidden="true">→</i></a>
-  <h1>One button.<br><em>Big screen.</em></h1>
-  <p>Mirror your Windows desktop to Android TV with a button on your remote. Set it up once, then connect from the couch.</p>
-  <div class="buttons"><a class="action" href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect-win-x64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" class="fill"><path d="M2 4l8-1v8H2zm10-1.3L22 1v10H12zM2 13h8v8l-8-1.2zm10 0h10v10l-10-1.7z"/></svg> Download for Windows</a><a class="link" href="#setup">Setup guide <span aria-hidden="true">↓</span></a></div>
-  <small>Windows 10 / 11 · x64 ZIP · 76 MB · APK included</small>
- </div>
- <img class="scene" src="./assets/mirror.svg" width="740" height="530" alt="The same moonlit lake mirrored from a laptop to a television">
-</div>
-<div class="wrap features">
- <article><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="4"/><circle cx="12" cy="8" r="2.4"/><path d="M10 14h.3m3.4 0h.3m-4 3h.3m3.4 0h.3"/></svg><h3>Your choice of button</h3><p>Capture a spare key and change it later without reinstalling the TV app.</p></article>
- <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0m-9 4a5 5 0 0 1 6 0M12 20v.2"/></svg><h3>Local by design</h3><p>Your TV sends the request over your network. No account or cloud relay needed.</p></article>
- <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5m5 0a8 8 0 1 0-2 7M12 7v5l3 2"/></svg><h3>See connection progress</h3><p>Follow each step in Windows, even while the previous connection closes.</p></article>
-</div>
-<section class="wrap guide" id="setup">
- <div><div class="kicker">Quick setup</div><h2>Start with your PC.</h2>
- <p>First, check that <kbd>Win</kbd> + <kbd>K</kbd> can mirror to your TV’s Miracast receiver. Both devices should be on a trusted private network.</p>
- <ol>
-  <li><h3>Unzip and open the app</h3><p>Run MiracastAutoConnect.exe. Quick Setup checks the bundled APK and helps install ADB.</p></li>
-  <li><h3>Pair your Android TV</h3><p>Enable debugging and approve your PC on the TV. Install the companion, then enable Accessibility for shortcuts.</p></li>
-  <li><h3>Press your shortcut</h3><p>Capture a button, sync the settings and select your receiver. Start the listener and try the button.</p></li>
- </ol>
- <a class="link" href="https://github.com/DenysSepta/Miracast-AutoConnect#quick-start">Full walkthrough <span aria-hidden="true">↗</span></a></div>
- <a class="preview" href="./assets/quick-setup.png"><img src="./assets/quick-setup.png" alt="Windows Quick Setup wizard at the Choose a remote button step" loading="lazy" width="1124" height="725"></a>
-</section>
-<section class="wrap" id="downloads">
- <div class="kicker">Downloads</div><h2>Get AutoConnect</h2>
- <div class="packages">
- <article><div class="type"><svg aria-hidden="true" viewBox="0 0 24 24" class="fill"><path d="M2 4l8-1v8H2zm10-1.3L22 1v10H12zM2 13h8v8l-8-1.2zm10 0h10v10l-10-1.7z"/></svg> Windows x64 <strong>Recommended</strong></div><p>Portable ZIP with the Windows app, both scripts and the signed TV companion. Extract the whole folder.</p><a class="action" href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect-win-x64.zip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Download ZIP · 76 MB</a></article>
- <article><div class="type"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8m-4-3v3"/></svg>Android TV</div><p>Signed APK for manual installation. You still need the Windows listener running on your PC.</p><a class="action secondary" href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/MiracastAutoConnect.apk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Download APK · 1.8 MB</a></article>
- </div>
- <div class="release"><a href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/latest">Release notes ↗</a><a href="https://github.com/DenysSepta/Miracast-AutoConnect/blob/main/docs/build.md">Build from source ↗</a></div>
-</section>
-<section class="wrap questions" id="faq"><div><div class="kicker">Before you connect</div><h2>Common questions</h2></div><div>
-<details><summary>Will this work with my TV?</summary><p>You need Android TV or Google TV with a working Miracast receiver, plus Windows 10 (1809+) or Windows 11 x64 with wireless display support. The APK requires Android 6.0 or later. A Chromecast-only TV needs a separate compatible receiver.</p></details>
-<details><summary>Can I turn off debugging after setup?</summary><p>Yes. ADB helps install and configure the companion. You can turn debugging off for everyday use and enable it again when changing settings. Keep the Windows listener running.</p></details>
-<details><summary>What does Accessibility do?</summary><p>It lets the companion detect remote buttons. Some TV firmware reserves certain keys. Choose a spare button or launch the configured companion from the TV app list.</p></details>
-<details><summary>What if Windows still shows a connection?</summary><p>Leave the receiver open while Windows closes the old session. The reconnect notification adds a first step. For experimental fast reconnect, stop the listener in Projection, enable Try fast reconnect for this TV, then start the listener again.</p></details>
-<details><summary>How do I upgrade from the original version?</summary><p>Stop your old listener before using the same port. If Android rejects an update signed with a different certificate, save your settings before removing the old companion. You’ll need to configure it again.</p></details>
-<details><summary>How do I use it safely?</summary><p>The local trigger is unauthenticated. Use a private LAN and avoid exposing the listener to the internet. Verify the download checksums. The Windows executable is unsigned. <a href="https://github.com/DenysSepta/Miracast-AutoConnect/blob/main/SECURITY.md">Security policy ↗</a></p></details>
-</div></section>
+  <section class="wrap hero" aria-labelledby="headline">
+    <div class="intro">
+      <h1 id="headline">Mirror your PC with one press.</h1>
+      <p class="lead">Choose a button on your TV remote. Press it to open Miracast on Android TV and show your Windows desktop.</p>
+      <div class="downloads" id="downloads">
+        <a class="primary" href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect-win-x64.zip">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></svg>
+          <span>Download for Windows</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        </a>
+        <p>Windows x64 ZIP · <span data-size="zip">76.1 MB</span> · Includes the TV app</p>
+        <a class="apk" href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/MiracastAutoConnect.apk">Download TV APK only (<span data-size="apk">1.8 MB</span>)</a>
+      </div>
+      <p class="release"><a href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/tag/v1.3.0">v1.3.0 pre-release</a> · <a href="https://github.com/DenysSepta/Miracast-AutoConnect/releases/download/v1.3.0/SHA256SUMS.txt">SHA-256</a> · <a href="https://github.com/DenysSepta/Miracast-AutoConnect#verify-downloads">Verify files</a></p>
+    </div>
+    <figure>
+      <a href="assets/quick-setup.png?v=130" aria-label="Open Quick Setup screenshot at full size">
+        <img src="assets/quick-setup.png?v=130" width="1124" height="725" alt="The Windows Quick Setup wizard asks you to choose a remote button and start capture." fetchpriority="high">
+      </a>
+      <figcaption>Quick Setup on Windows <a href="assets/quick-setup.png?v=130">View full size ↗</a></figcaption>
+    </figure>
+  </section>
+  <section class="wrap notice" aria-labelledby="before">
+    <h2 id="before">Before you install</h2>
+    <ul>
+      <li><strong>Try Win + K first.</strong> Your PC and TV need Miracast. Chromecast alone won’t work.</li>
+      <li><strong>Setup uses ADB.</strong> Use a trusted private network. Remote shortcuts need Android Accessibility.</li>
+      <li><strong>The Windows EXE is unsigned.</strong> Check the <a href="https://github.com/DenysSepta/Miracast-AutoConnect#verify-downloads">build attestations and APK certificate</a>.</li>
+      <li><strong>Coming from 1.2?</strong> Its UDP requests had no authentication. Update both apps and select <b>Sync to TV</b> to pair them with a new key.</li>
+    </ul>
+  </section>
+  <section class="wrap split" id="setup">
+    <h2>Set up your first TV</h2>
+    <ol>
+      <li><h3>Open the Windows app</h3><p>Extract the whole ZIP. Run <code>MiracastAutoConnect.exe</code> on Windows 10 or 11. Quick Setup starts automatically. It can download Android Platform Tools for you.</p></li>
+      <li><h3>Pair your TV</h3><p>Enable debugging on Android TV. Choose your TV in the wizard, approve your PC and install the included APK. Enable Miracast AutoConnect in the TV’s Accessibility settings.</p></li>
+      <li><h3>Choose a button</h3><p>Start capture, wait for <b>Ready</b> and press once. Select your receiver app and sync. Some TVs reserve branded buttons. Try a spare key if yours doesn’t register.</p></li>
+      <li><h3>Start the listener</h3><p>Choose the exact wireless display in Windows and start the listener. You can turn off debugging now. To keep AutoConnect in the tray after a restart, enable listeners at sign-in.</p></li>
+    </ol>
+  </section>
+  <section class="wrap split" id="testing">
+    <h2>What we tested</h2>
+    <div>
+      <h3>Xiaomi TV A 65 (2025)</h3>
+      <p>Earlier builds mirrored a Windows 11 desktop using a Realtek RTL8852BE adapter. Version 1.3 still needs a hardware retest.</p>
+      <h3>Android TV emulator</h3>
+      <p>We tested a clean install, Accessibility, key capture and authenticated UDP requests on Android TV API 36. A test receiver stood in for the display. This test doesn’t stream video.</p>
+      <p><a href="https://github.com/DenysSepta/Miracast-AutoConnect#tested">Test details</a> · <a href="https://github.com/DenysSepta/Miracast-AutoConnect/issues/new/choose">Report your results</a></p>
+    </div>
+  </section>
 </main>
-<footer><div class="wrap bar"><a class="brand" href="#top"><img width="35" height="35" src="./favicon.svg" alt="">Miracast <b>AutoConnect</b></a><div class="release"><a href="https://github.com/DenysSepta/Miracast-AutoConnect/blob/main/LICENSE">MIT license</a><a href="https://github.com/DenysSepta/Miracast-AutoConnect/issues">Issues</a><a href="https://github.com/DenysSepta/Miracast-AutoConnect/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/DenysSepta">Denys Septa ↗</a></div></div></footer>
-</body></html>
+<footer class="wrap">
+  <span>Miracast AutoConnect by <a href="https://github.com/DenysSepta">Denys Septa</a></span>
+  <a href="https://github.com/DenysSepta/Miracast-AutoConnect/blob/main/LICENSE">MIT license</a>
+  <a href="https://github.com/DenysSepta/Miracast-AutoConnect#troubleshooting">Troubleshooting</a>
+  <a href="https://github.com/DenysSepta/Miracast-AutoConnect/blob/main/docs/network-protocol.md">How pairing works</a>
+</footer>
+</body>
+</html>

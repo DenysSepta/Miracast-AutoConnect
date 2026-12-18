@@ -37,3 +37,20 @@ This checks both SHA-256 values, the archive contents and the embedded APK again
 5. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. Use versioned URLs for pre-releases. The site source is `docs/` on main.
 
 Keep credentials, generated binaries, ADB keys and device logs out of commits. Never send release signing material to contributors.
+
+## Check the website before updating Pages
+
+Save the public release metadata and the three assets in a new directory. Run this in PowerShell 7 from the repository root. Replace the tag for a future release. Update the version and download URLs in both README.md and docs/index.html first.
+
+```powershell
+$tag = 'v1.3.0'
+$dir = "artifacts/check-$tag"
+New-Item -ItemType Directory -Force $dir
+gh api "repos/DenysSepta/Miracast-AutoConnect/releases/tags/$tag" | Set-Content "$dir/release.json" -Encoding utf8
+gh release download $tag -D $dir
+./scripts/verify-downloads.ps1 -Directory $dir
+python scripts/check-site.py $dir --update
+python scripts/check-site.py $dir
+```
+
+The check compares site and README links, pre-release status, download sizes and SHA-256 hashes with GitHub. The update option writes decimal MB labels only after checking all downloads. After Pages deploys, save the live HTML and pass its path with `--page` to repeat the check.
