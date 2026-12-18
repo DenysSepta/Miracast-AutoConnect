@@ -11,7 +11,7 @@
 body, figure, h1, h2, h3, ul, ol, p { margin: 0 }
 a { color: var(--blue); text-underline-offset: .2em; text-decoration-thickness: 1px }
 a:hover { color: #141d78; text-decoration-thickness: 2px }
-a:focus-visible { outline: 3px solid #aa4804; outline-offset: 5px }
+:is(a, summary):focus-visible { outline: 3px solid #aa4804; outline-offset: 5px }
 .skip { position: absolute; top: -5rem; left: 1rem; padding: 10px; background: white; z-index: 1 }
 .skip:focus { top: 10px }
 .wrap { width: min(91%, 1400px); margin-inline: auto }
@@ -41,6 +41,7 @@ figure img {
   box-shadow: 0 16px 34px -15px #1c26514a, 0 2px 6px #1c265122;
 }
 figcaption { margin-top: 16px; justify-content: space-between; gap: 10px }
+figcaption span { white-space: nowrap }
 .notice, .split { display: grid; grid-template-columns: 32fr 68fr; column-gap: 5% }
 .notice { padding: 26px 3%; background: #e3e9ff; border-left: 5px solid #4256cd }
 .notice h2 { font-size: clamp(24px, 2.1vw, 32px); letter-spacing: -.04em }
@@ -52,6 +53,9 @@ li::marker { color: var(--blue) }
 h3 { font-size: 22px; letter-spacing: -.025em }
 .split p { max-width: 70ch; color: var(--body); margin-top: 10px }
 .split p + h3, ol li + li { margin-top: 28px }
+details + details { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px }
+summary { cursor: pointer; font-size: 19px; font-weight: 600; line-height: 1.35 }
+summary::marker, summary:hover { color: var(--blue) }
 ol { list-style: none; counter-reset: step; padding: 0 }
 ol li { position: relative; padding-left: 50px; counter-increment: step }
 ol li::before { content: counter(step, decimal-leading-zero); font-size: 18px; font-weight: 650; color: var(--blue); position: absolute; left: 0 }
