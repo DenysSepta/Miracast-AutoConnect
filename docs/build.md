@@ -5,7 +5,7 @@ Use Windows x64 with .NET 8 SDK, Windows PowerShell 5.1, PowerShell 7, Python 3.
 ## Local development
 
 ```powershell
-./android-companion/gradlew.bat -p android-companion :app:assembleDebug
+./android-companion/gradlew.bat -p android-companion :app:assembleDebug :app:testDebugUnitTest
 $apk = 'android-companion/app/build/outputs/apk/debug/app-debug.apk'
 New-Item -ItemType Directory -Force src/MiracastAutoConnect.Desktop/companion
 Copy-Item $apk src/MiracastAutoConnect.Desktop/companion/MiracastAutoConnect.apk
@@ -32,8 +32,8 @@ This checks both SHA-256 values, the archive contents and the embedded APK again
 
 1. Update both version strings, increment Android versionCode, review the release notes and verify the source on Windows. Keep the public certificate fingerprint in `android-companion/signing-cert.sha256`.
 2. Configure Actions secrets `ANDROID_RELEASE_KEYSTORE` (base64 PKCS12, alias `miracast`) and `ANDROID_RELEASE_PASSWORD`. Back up signing material securely outside the repository. Future Android updates need the same signing identity.
-3. Push a reviewed version tag such as `v1.2.0`. The [release workflow](../.github/workflows/release.yml) validates versions, runs tests, builds the APK, verifies its signer, bundles the desktop and publishes the assets. Signing secrets are used only by the signing step.
+3. Push a reviewed version tag such as `v1.3.0`. The [release workflow](../.github/workflows/release.yml) validates versions, runs tests, builds the APK, verifies its signer, bundles the desktop and creates GitHub provenance attestations for the ZIP, APK and EXE before publishing a pre-release. Signing secrets are used only by the signing step.
 4. If the tag exists but no workflow started, run **Build and publish** from main with that exact tag. Check for an existing release or draft first.
-5. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. The site source is `docs/` on main.
+5. Check the downloads, SHA-256 sums, Android certificate, archive contents and the Pages links. Use versioned URLs for pre-releases. The site source is `docs/` on main.
 
 Keep credentials, generated binaries, ADB keys and device logs out of commits. Never send release signing material to contributors.
